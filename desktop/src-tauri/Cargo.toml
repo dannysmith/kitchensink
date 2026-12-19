@@ -1,0 +1,26 @@
+[package]
+name = "kitchensink-desktop"
+version = "0.0.0"
+description = "Kitchen Sink, the desktop app"
+authors = ["Danny Smith"]
+license = "MIT"
+edition = "2024"
+publish = false
+
+[lib]
+# The suffix keeps the library's name apart from the binary's, which clash on
+# Windows: https://github.com/rust-lang/cargo/issues/8519
+name = "kitchensink_desktop_lib"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+codegen-units = 1 # Better LLVM optimization
+lto = true # Link-time optimizations
+opt-level = "s" # Prioritize small binary size
+panic = "abort" # Disable panic handlers
+strip = true # Remove debug symbols

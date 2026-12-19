@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bun run *)",
+      "Bash(cargo fetch *)",
+      "Bash(cargo check *)",
+      "Bash(cargo clippy *)",
+      "Bash(cargo fmt *)",
+      "Bash(cargo test *)",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "WebFetch(domain:v2.tauri.app)",
+      "WebFetch(domain:docs.rs)"
+    ]
+  },
+  "sandbox": {
+    "excludedCommands": ["cargo fetch *"]
+  }
+}

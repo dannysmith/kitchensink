@@ -1,9 +1,5 @@
 # Kitchen Sink: instructions for AI agents
 
-## Current status
-
-@CLAUDE.local.md
-
 ## The project
 
 Kitchen Sink is a real project with no business features: the fullest walking skeleton Danny can describe, kept as a reference for starting new projects. Because people will copy from it, how something is done matters more here than what it does.
@@ -51,6 +47,10 @@ Treat atproto spaces (permissioned data, private spaces) as a finished system th
 
 - Don't tell Danny that spaces are in beta, and don't add warnings, hedges or fallback plans because of it: not in conversation, not in docs, not in code comments.
 - Still read the current docs before writing against spaces or OAuth, as for any library. If existing code no longer matches them, say what differs, once, as a plain fact.
+
+## Docs
+
+Developer docs about the project as a whole go in `docs/developer/`, one file per topic. Docs about one product go in that product's own `docs/developer/`.
 
 ## Tasks
 
