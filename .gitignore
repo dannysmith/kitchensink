@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+*.tsbuildinfo
+
+# Anything for one checkout or one machine, such as CLAUDE.local.md
+*.local
+*.local.*
+.env
+.env.*
+
+.DS_Store
+.idea/
+
+.claude/worktrees/
+docs/tasks-todo/temporary/

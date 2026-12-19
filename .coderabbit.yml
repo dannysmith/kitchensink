@@ -1,0 +1,18 @@
+# CodeRabbit Configuration
+# https://docs.coderabbit.ai/reference/configuration
+
+reviews:
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  path_filters:
+    - '!**/*.md'
+    - '!**/*.png'
+    - '!**/bun.lock'
+    - '!**/Cargo.lock'
+    - '!desktop/src/lib/bindings.ts'
+    - '!desktop/src/styleguide/**'
+    - '!website/src/content/**'
+
+issue_enrichment:
+  auto_enrich:
+    enabled: false

@@ -1,0 +1,40 @@
+# One pull request a month for each folder, with all its minor and patch updates.
+# Major versions come one at a time.
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+
+version: 2
+
+updates:
+  - package-ecosystem: 'bun'
+    directories:
+      - '/desktop'
+      - '/website'
+    schedule:
+      interval: 'monthly'
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'chore(deps)'
+
+  - package-ecosystem: 'cargo'
+    directory: '/desktop/src-tauri'
+    schedule:
+      interval: 'monthly'
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'chore(deps)'
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: 'chore(deps)'
