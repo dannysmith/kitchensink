@@ -5,9 +5,6 @@
   "trailingComma": "es5",
   "arrowParens": "avoid",
   "printWidth": 80,
-  "sortPackageJson": false,
-  "ignorePatterns": ["*.lock", "*.md"],
-  "sortTailwindcss": {
-    "stylesheet": "./src/App.css"
-  }
+  "ignorePatterns": ["*.md"],
+  "sortTailwindcss": { "stylesheet": "./src/App.css" }
 }

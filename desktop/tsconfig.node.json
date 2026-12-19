@@ -1,26 +1,12 @@
 // The code that runs outside the app: the Vite config and the dev scripts
 {
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "lib": ["ESNext"],
-
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "composite": true,
-    "emitDeclarationOnly": true,
+    "lib": ["ES2023"],
     "types": ["bun"],
-
-    /* Strictness */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "skipLibCheck": true
+    // Both are needed for tsconfig.json to reference this one
+    "composite": true,
+    "noEmit": false
   },
   "include": ["vite.config.ts", "scripts"]
 }

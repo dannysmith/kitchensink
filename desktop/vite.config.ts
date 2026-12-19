@@ -1,4 +1,3 @@
-import path from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
@@ -10,11 +9,8 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
-  },
+  // Reads the @/ alias from tsconfig.json
+  resolve: { tsconfigPaths: true },
 
   // Keeps Rust's errors on screen in `tauri dev`
   clearScreen: false,

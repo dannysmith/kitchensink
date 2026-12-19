@@ -1,27 +1,21 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // What every webview the app runs in supports
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
 
-    /* Bundler mode */
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "moduleDetection": "force",
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
     "noEmit": true,
     "jsx": "react-jsx",
     "types": ["vite/client"],
+    "skipLibCheck": true,
 
-    /* Strictness */
-    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
-    "skipLibCheck": true,
 
     "paths": {
       "@/*": ["./src/*"]

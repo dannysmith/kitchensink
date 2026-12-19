@@ -1,7 +1,7 @@
 {
   "name": "kitchensink-desktop",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
     "check:all": "bun run typecheck && bun run lint && bun run ast:lint && bun run compiler:check && bun run format:check && bun run knip && bun run rust:fmt:check && bun run rust:clippy && bun run test:run && bun run rust:test",
     "fix:all": "bun run lint:fix && bun run format && bun run rust:fmt && bun run rust:clippy:fix",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
-    "lint": "oxlint --report-unused-disable-directives --deny-warnings",
+    "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "ast:lint": "ast-grep scan",
     "compiler:check": "bun scripts/react-compiler-check.ts",
