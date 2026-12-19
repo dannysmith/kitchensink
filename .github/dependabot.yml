@@ -14,9 +14,8 @@ updates:
         patterns: ['*']
         update-types: ['minor', 'patch']
     ignore:
-      # The React Compiler's Babel plugin only works with 7. See desktop/AGENTS.md
-      - dependency-name: '@babel/core'
-        update-types: ['version-update:semver-major']
+      # Moves only when @vitejs/plugin-react allows it. See desktop/AGENTS.md
+      - dependency-name: 'oxc-transform-react'
     commit-message:
       prefix: 'chore(deps)'
 

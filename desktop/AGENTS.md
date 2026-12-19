@@ -14,12 +14,12 @@ Each step of `check:all` is a script of its own, so one can be rerun alone. Test
 
 ## Rules
 
-Rules tagged _(ast-grep)_ or _(compiler:check)_ fail `check:all`.
+Rules tagged _(ast-grep)_, _(Oxlint)_ or _(Vite)_ fail `check:all`.
 
 - **Colours come only from the tokens in `src/App.css`,** never Tailwind's palette. Each token holds its light and dark values together, so one change covers both themes. _(ast-grep)_
 - **Don't write `useMemo`, `useCallback` or `React.memo` by default.** The React Compiler does it.
-- **Every component and hook must compile with the React Compiler.** It silently skips what it can't handle, such as `try`/`finally`. Move that logic into a plain function. _(compiler:check)_
-- **Keep `@babel/core` on 7.** The React Compiler's plugin is built against it. On 8 it can't compile a component that gives a prop a default value, such as `{ size = 'md' }`. _(compiler:check)_
+- **Every component and hook must compile with the React Compiler.** It can't handle some syntax, such as `try`/`finally` or a `throw` inside `try`. Move that logic into a plain function. A vendored component can opt out with `'use no memo'`. _(Oxlint, Vite)_
+- **Keep `oxc-transform-react` in the range `@vitejs/plugin-react` asks for** in its peer dependencies. It's the React Compiler's Rust port, and it's still experimental. Newer versions install without an error, and some have given stale values.
 - **Merge class names with `cn` from the `cn` package.** It's shadcn's own, and replaces `clsx` and `tailwind-merge`.
 - **Test in the app, not Chrome.** A Mac uses WebKit, where some CSS that works in Chrome doesn't.
 

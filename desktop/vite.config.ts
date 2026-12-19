@@ -1,12 +1,12 @@
-import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [
-    react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    // Fails on a component the React Compiler can't compile, which it would
+    // otherwise skip without saying so
+    react({ compiler: { panicThreshold: 'all_errors' } }),
     tailwindcss(),
   ],
   // Reads the @/ alias from tsconfig.json
