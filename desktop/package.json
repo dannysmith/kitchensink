@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@ast-grep/cli": "^0.51.4",
-    "@babel/core": "^7.29.21",
+    "@babel/core": "^8.1.8",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
