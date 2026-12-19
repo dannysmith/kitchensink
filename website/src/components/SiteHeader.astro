@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets'
+
+import icon from '@/assets/icon.png'
+import { GITHUB_REPO } from '@/consts'
+---
+
+<header class="container">
+  <a class="brand" href="/">
+    <Image src={icon} alt="" width={32} height={32} densities={[1, 2]} />
+    Kitchen Sink
+  </a>
+  <nav aria-label="Main">
+    <a href="/getting-started/">Docs</a>
+    <a href="/releases/">Releases</a>
+    <a href={GITHUB_REPO}>GitHub</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-block: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    color: var(--text-muted);
+
+    &:hover {
+      color: var(--text);
+    }
+  }
+</style>

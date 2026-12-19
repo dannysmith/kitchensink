@@ -1,0 +1,173 @@
+---
+import { Image } from 'astro:assets'
+
+import icon from '@/assets/icon.png'
+import { DESCRIPTION, GITHUB_REPO } from '@/consts'
+import Layout from '@/layouts/Layout.astro'
+
+const products = [
+  {
+    name: 'Desktop app',
+    href: '/desktop/overview/',
+    text: 'The full window. Look through everything, and drain it into a folder of Markdown files.',
+  },
+  {
+    name: 'iPhone',
+    href: '/apple/iphone/',
+    text: 'Add a dish, tick one off or delete it.',
+  },
+  {
+    name: 'Apple Watch',
+    href: '/apple/watch/',
+    text: "Dictate a dish when your phone isn't to hand.",
+  },
+  {
+    name: 'Mac',
+    href: '/apple/mac/',
+    text: 'A native app, with a main window and a menu bar item.',
+  },
+  {
+    name: 'Command line',
+    href: '/cli/overview/',
+    text: 'Add, list and drain from a terminal, a script or an agent.',
+  },
+  {
+    name: 'Web API',
+    href: '/api/overview/',
+    text: 'Send a dish from curl, a Shortcut or a webhook.',
+  },
+]
+---
+
+<Layout title="Kitchen Sink" description={DESCRIPTION}>
+  <main class="container">
+    <section class="hero">
+      <Image
+        src={icon}
+        alt=""
+        width={192}
+        height={192}
+        densities={[1, 2]}
+        loading="eager"
+      />
+      <h1>Kitchen Sink</h1>
+      <p class="lede">{DESCRIPTION}</p>
+      <p>
+        It's also a reference project. It has everything a new app needs around
+        it, and hardly any app.
+      </p>
+      <div class="actions">
+        <a class="button" data-variant="primary" href="/getting-started/">
+          Read the docs
+        </a>
+        <a class="button" href={GITHUB_REPO}>
+          View on GitHub
+        </a>
+      </div>
+      <p class="note">There's nothing to download yet.</p>
+    </section>
+
+    <section class="products">
+      <h2>Drop things in from anywhere</h2>
+      <ul>
+        {products.map(({ name, href, text }) => (
+          <li>
+            <h3>
+              <a href={href}>{name}</a>
+            </h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .hero {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding-block: clamp(2rem, 8vw, 5rem);
+    text-align: center;
+
+    p {
+      max-width: 38rem;
+      text-wrap: balance;
+    }
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    letter-spacing: -0.02em;
+  }
+
+  .lede {
+    font-size: clamp(1.125rem, 3vw, 1.375rem);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-block-start: 0.5rem;
+  }
+
+  .button {
+    padding: 0.625rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface-raised);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      border-color: currentColor;
+    }
+
+    &[data-variant='primary'] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+
+      &:hover {
+        background: color-mix(in oklch, var(--accent), var(--text) 15%);
+      }
+    }
+  }
+
+  .note {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .products {
+    padding-block-end: clamp(3rem, 8vw, 5rem);
+
+    h2 {
+      margin-block-end: 1.5rem;
+      text-align: center;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+      gap: 1rem;
+      list-style: none;
+    }
+
+    li {
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--surface-raised);
+    }
+
+    h3 {
+      margin-block-end: 0.25rem;
+      font-size: 1.125rem;
+    }
+  }
+</style>

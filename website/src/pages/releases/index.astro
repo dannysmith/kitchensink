@@ -1,0 +1,69 @@
+---
+// Lists the release pages in src/content/docs/releases/, newest first
+import { getCollection } from 'astro:content'
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+
+const PRODUCTS = {
+  desktop: 'Desktop app',
+  apple: 'iPhone, Watch and Mac',
+  cli: 'Command line',
+  server: 'Web API',
+}
+
+const docs = await getCollection('docs')
+const releases = docs
+  .flatMap(({ id, data: { title, date, product } }) =>
+    date && product ? [{ id, title, date, product }] : []
+  )
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Releases',
+    description: 'Release notes for every Kitchen Sink app',
+    tableOfContents: false,
+    pageActions: false,
+  }}
+>
+  {releases.length === 0 && <p>Nothing has been released yet.</p>}
+
+  <ul class="releases">
+    {releases.map(({ id, title, date, product }) => (
+      <li>
+        <a href={`/${id}/`}>{title}</a>
+        <span class="product">{PRODUCTS[product]}</span>
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      </li>
+    ))}
+  </ul>
+</StarlightPage>
+
+<style>
+  .releases {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-block: 0.5rem;
+    border-block-end: 1px solid var(--sl-color-hairline);
+  }
+
+  .product,
+  time {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+
+  time {
+    margin-inline-start: auto;
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+// Replaces the footer on Starlight's pages. The homepage has SiteFooter
+import Default from '@astrojs/starlight/components/Footer.astro'
+---
+
+<Default />
+
+<footer class="site-links">
+  <span>&copy; {new Date().getFullYear()} Danny Smith</span>
+  <a href="/privacy/">Privacy policy</a>
+</footer>
+
+<style>
+  .site-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    padding-block: 1rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+  }
+
+  a {
+    color: inherit;
+  }
+</style>
