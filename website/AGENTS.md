@@ -28,6 +28,6 @@ bun run dev         # the dev server. Danny runs this, so never start it
 
 ## Worth knowing
 
-- **Keep TypeScript on 6.** `astro check` doesn't support 7 yet.
+- **Keep TypeScript on 6.** `astro check` doesn't support 7. Astro's experimental replacement, `@astrojs/ts-content-mapper`, does, but it reports errors inside Starlight's own components.
 - **Don't give `starlight-page-actions` a `baseUrl`.** It would overwrite the `llms.txt` that `starlight-llms-txt` writes.
 - **Update `privacy.mdx`** when an app or the site starts sending or storing anything new.

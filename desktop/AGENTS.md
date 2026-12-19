@@ -19,7 +19,7 @@ Rules tagged _(ast-grep)_ or _(compiler:check)_ fail `check:all`.
 - **Colours come only from the tokens in `src/App.css`,** never Tailwind's palette. Each token holds its light and dark values together, so one change covers both themes. _(ast-grep)_
 - **Don't write `useMemo`, `useCallback` or `React.memo` by default.** The React Compiler does it.
 - **Every component and hook must compile with the React Compiler.** It silently skips what it can't handle, such as `try`/`finally`. Move that logic into a plain function. _(compiler:check)_
-- **Keep `@babel/core` on 7.** The React Compiler's plugin is built against it, so updates will offer 8.
+- **Keep `@babel/core` on 7.** The React Compiler's plugin is built against it. On 8 it can't compile a component that gives a prop a default value, such as `{ size = 'md' }`. _(compiler:check)_
 - **Merge class names with `cn` from the `cn` package.** It's shadcn's own, and replaces `clsx` and `tailwind-merge`.
 - **Test in the app, not Chrome.** A Mac uses WebKit, where some CSS that works in Chrome doesn't.
 
