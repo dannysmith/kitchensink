@@ -19,7 +19,7 @@ It has one small example domain, so the apps have something to read and write. K
 | `cli/`     | The `kitchensink` command             | Not chosen yet           |
 | `server/`  | The web API and the admin panel       | Not chosen yet           |
 
-Most sessions work in one product. Read its `AGENTS.md` before changing anything in it.
+Most sessions work in one product. Read its `AGENTS.md` before changing anything in it. `apple/`, `cli/` and `server/` hold only a README until they're built.
 
 - **No product may depend on another at runtime.** Each must install and work without the others present. A library built into more than one product is fine. Ask before adding one.
 - **There's no workspace manager.** Each product has its own dependencies, lockfile and checks. The root has no dependencies, and its scripts only call each product's own.
