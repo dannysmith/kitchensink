@@ -35,6 +35,7 @@ Most sessions work in one product. Read its `AGENTS.md` before changing anything
 
 - **Start of a session:** check `docs/tasks-todo/` for the current task, and `git status`.
 - **Before finishing:** run `bun run check:all` and fix everything it reports. At the root it runs every product's checks, and in a product's folder only its own.
+- **CI runs on a pull request only while it has the `ci` label,** and always on `main`. Each product's workflow reacts only to its own folder.
 - **Never start a dev server.** If you need one that isn't running, ask Danny.
 - **Commit only when asked.** Never push, or change anything on GitHub, without asking.
 - **Use `bun`,** not npm or pnpm.

@@ -1,0 +1,117 @@
+name: CI (desktop)
+
+# Always runs on main. On a pull request it runs when the `ci` label goes on, and
+# then on each push while the label is there
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'desktop/**'
+      - '!desktop/**/*.md'
+      - '.github/workflows/ci-desktop.yml'
+  pull_request:
+    types: [labeled, synchronize, reopened]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: desktop
+
+jobs:
+  checks:
+    if: &wanted >-
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ci') ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'ci'))
+    # On the job, not the workflow, so a run that's skipped can't cancel a real one
+    concurrency:
+      group: ci-desktop-checks-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    # macOS, so the macOS-only code is checked too
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      # Faster test builds and a smaller cache
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: desktop/package.json
+      # Vite, Vitest and the Tauri CLI run on Node
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      # Pull requests can read main's cache but not each other's, so only main saves
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: bun install --frozen-lockfile
+      - run: bun run check:all
+
+  # Proves the app still builds on each platform, and starts on Windows
+  build:
+    if: *wanted
+    concurrency:
+      group: ci-desktop-${{ matrix.os }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: app
+          - os: windows-latest
+            bundle: msi
+          - os: ubuntu-24.04
+            bundle: deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      # A release build without the slow optimisations. Not `--debug`, which would
+      # compile the dev-only code
+      CARGO_PROFILE_RELEASE_LTO: false
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: desktop/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: bun install --frozen-lockfile
+      # Signing is for releases, so CI needs no secrets
+      - run: bun run tauri build --no-sign --bundles ${{ matrix.bundle }}
+
+      # An app that compiles can still crash as it starts, and Windows is the
+      # platform nobody tries by hand
+      - name: The app stays open for 20 seconds
+        if: runner.os == 'Windows'
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath src-tauri/target/release/kitchensink-desktop.exe -PassThru `
+            -RedirectStandardOutput stdout.log -RedirectStandardError stderr.log
+          $null = $app.Handle # without this, ExitCode is empty once it exits
+          $exited = $app.WaitForExit(20000)
+          if (-not $exited) { Stop-Process -Id $app.Id -Force; $app.WaitForExit() }
+          Get-Content stdout.log, stderr.log
+          if ($exited) { throw "The app exited as it started, with code $($app.ExitCode)" }
