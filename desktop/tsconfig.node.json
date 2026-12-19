@@ -1,11 +1,26 @@
+// The code that runs outside the app: the Vite config and the dev scripts
 {
   "compilerOptions": {
-    "composite": true,
-    "strict": true,
-    "skipLibCheck": true,
+    "target": "ESNext",
+    "lib": ["ESNext"],
+
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node"]
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "types": ["bun"],
+
+    /* Strictness */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "scripts"]
 }

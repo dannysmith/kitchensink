@@ -12,7 +12,7 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-    "types": ["node"],
+    "types": ["vite/client"],
 
     /* Strictness */
     "strict": true,

@@ -1,0 +1,10 @@
+ruleDirs:
+  - ./.ast-grep/rules
+
+# Parse .ts as tsx too: tsx is a superset, and the typescript grammar can't
+# read JSX, so rules wouldn't see className strings. Don't give these globs a
+# path prefix: ast-grep then skips .ts files without saying so
+languageGlobs:
+  tsx:
+    - '**/*.ts'
+    - '**/*.tsx'

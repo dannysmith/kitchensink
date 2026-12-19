@@ -1,0 +1,9 @@
+{
+  "name": "kitchensink",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check:all": "bun run --cwd desktop check:all",
+    "fix:all": "bun run --cwd desktop fix:all"
+  }
+}
