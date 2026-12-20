@@ -3,11 +3,21 @@
 
 use tauri_specta::{Builder, collect_commands};
 
-use crate::commands;
+use crate::{commands, error::AppError};
 
-/// Every command, typed. A command that fails rejects its promise, as Tauri's own do.
+/// Every command, typed. One that fails rejects its promise with an `AppError`.
 pub fn builder() -> Builder<tauri::Wry> {
-    Builder::new().commands(collect_commands![commands::app::get_app_version])
+    Builder::new()
+        // Promises don't say what they reject with, so no command mentions it
+        .typ::<AppError>()
+        .commands(collect_commands![
+            commands::app::get_app_version,
+            commands::app::open_log_folder,
+            #[cfg(debug_assertions)]
+            commands::debug::debug_fail,
+            #[cfg(debug_assertions)]
+            commands::debug::debug_panic,
+        ])
 }
 
 /// Writes the TypeScript. The dev app does it as it starts.

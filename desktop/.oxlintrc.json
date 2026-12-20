@@ -11,6 +11,7 @@
   "ignorePatterns": ["src/lib/bindings.ts"],
   // On top of Oxlint's defaults
   "rules": {
+    "no-console": "error",
     "no-empty": "error",
     "no-restricted-imports": [
       "error",

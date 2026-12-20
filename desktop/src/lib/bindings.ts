@@ -9,6 +9,14 @@ import { mockIPC as __TAURI_MOCK_IPC } from "@tauri-apps/api/mocks";
 export const commands = {
 	/** The running app's version, such as `1.2.3` */
 	getAppVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_app_version", undefined, options),
+	/** Shows the folder the logs are in, in Finder or its equivalent */
+	openLogFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_log_folder", undefined, options),
+	debugFail: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_fail", undefined, options),
+	/**
+	 * Panics on a thread of its own, which a dev build survives. A release build
+	 * doesn't survive any panic.
+	 */
+	debugPanic: (options?: InvokeOptions) => __TAURI_INVOKE<void>("debug_panic", undefined, options),
 };
 
 /** Built-in Tauri events */
@@ -47,6 +55,26 @@ export const tauriEvents = {
 	dragLeave: makeEvent<null>("tauri://drag-leave"),
 };
 
+/* Types */
+/**
+ *  Reaches the front end as it is, so the message is one the user can read. A
+ *  command returns `Result<_, AppError>`, and `?` turns the errors below into one.
+ */
+export type AppError = {
+	kind: ErrorKind,
+	message: string,
+};
+
+/**
+ *  What went wrong, for a front end that does something different about each. Add a
+ *  kind when something needs to tell it apart.
+ */
+export type ErrorKind = 
+/**  Something outside the app couldn't be opened */
+"couldNotOpen" | 
+/**  Nothing the user did, and nothing they can put right */
+"unexpected";
+
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
 
@@ -78,6 +106,9 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 /** A handler for each generated command, keyed by its `commands` accessor. */
 export type MockCommandHandlers = {
     getAppVersion: () => string | Promise<string>,
+    openLogFolder: () => null | Promise<null>,
+    debugFail: () => null | Promise<null>,
+    debugPanic: () => void | Promise<void>,
 };
 
 /**
@@ -163,6 +194,9 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
     __TAURI_MOCK_IPC((cmd, args) => {
         switch (cmd) {
             case "get_app_version": calls.push({ command: "getAppVersion", args }); return mockCommandHandler(mockHandlers.getAppVersion, "get_app_version", args);
+            case "open_log_folder": calls.push({ command: "openLogFolder", args }); return mockCommandHandler(mockHandlers.openLogFolder, "open_log_folder", args);
+            case "debug_fail": calls.push({ command: "debugFail", args }); return mockCommandHandler(mockHandlers.debugFail, "debug_fail", args);
+            case "debug_panic": calls.push({ command: "debugPanic", args }); return mockCommandHandler(mockHandlers.debugPanic, "debug_panic", args);
             default:
                 calls.push({ command: cmd, args });
                 throw new Error(`No mock handler registered for command '${cmd}'`);

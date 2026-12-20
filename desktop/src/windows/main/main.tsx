@@ -1,15 +1,4 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-
-import '@/App.css'
-import { Providers } from '@/components/Providers'
-
+import { renderWindow } from '../renderWindow'
 import { Layout } from './Layout'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Providers>
-      <Layout />
-    </Providers>
-  </StrictMode>
-)
+renderWindow(<Layout />)

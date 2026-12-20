@@ -20,6 +20,9 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 - **Call Rust through `commands` from `@/lib/bindings`,** never `invoke`. _(Oxlint)_
 - **Never edit `src/lib/bindings.ts`.** It's generated, and committed. _(cargo test)_
 - **Hooks go in `src/hooks/`, and `src/lib/` has no React in it.** _(ast-grep)_
+- **Log with `@tauri-apps/plugin-log`,** never `console`. _(Oxlint)_
+- **A command that can fail returns `AppError`.** In the front end, use `toAppError` for what the user sees and `describeError` for the log.
+- **Put an `ErrorBoundary` around anything that could break by itself,** such as a panel.
 - **Colours come only from the tokens in `src/App.css`,** never Tailwind's palette. Each token holds its light and dark values together, so one change covers both themes. _(ast-grep)_
 - **Don't write `useMemo`, `useCallback` or `React.memo` by default.** The React Compiler does it.
 - **Every component and hook must compile with the React Compiler.** It can't handle some syntax, such as `try`/`finally` or a `throw` inside `try`. Move that logic into a plain function. A vendored component can opt out with `'use no memo'`. _(Oxlint, Vite)_
@@ -31,7 +34,7 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 
 `bun run tauri:dev` runs a separate app, Kitchen Sink Dev (`is.danny.kitchensink.desktop.dev`), with its own data and logs. A debug build with the release identifier refuses to start, because it would share data with the installed app. To build a debug app that runs, add `--config src-tauri/tauri.dev.conf.json` to `tauri build --debug`.
 
-The dev app's output is in `~/Library/Logs/is.danny.kitchensink.desktop.dev/tauri-dev.log`.
+Its logs are in `~/Library/Logs/is.danny.kitchensink.desktop.dev/`. `Kitchen Sink Dev.log` is the app's own, and `tauri-dev.log` is what Vite and Cargo print.
 
 If its window goes blank after a change to `vite.config.ts` or the lockfile, the page reloaded while Vite was restarting. It can't recover by itself. Touching a Rust file restarts the app.
 
@@ -45,4 +48,5 @@ If its window goes blank after a change to `vite.config.ts` or the lockfile, the
 In `docs/developer/`. Read the ones for what you're changing.
 
 - `architecture-guide.md`: where things go, how the two sides talk, and how to add a command
+- `errors-and-logging.md`: where the log is, errors from Rust, and what happens to the ones nobody handles
 - `testing.md`: what to test at which level, and how to fake Rust

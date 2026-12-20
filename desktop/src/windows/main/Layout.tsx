@@ -1,5 +1,7 @@
 import { useDefaultLayout } from 'react-resizable-panels'
 
+import { CrashOn } from '@/components/debug/CrashOn'
+import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import {
   ResizableHandle,
   ResizablePanel,
@@ -21,6 +23,7 @@ export function Layout() {
   // Sizes are percentages unless they say px
   return (
     <div className="flex h-full flex-col">
+      {import.meta.env.DEV && <CrashOn event="debug:crash-window" />}
       <TitleBar />
       <ResizablePanelGroup
         defaultLayout={defaultLayout}
@@ -32,11 +35,15 @@ export function Layout() {
           minSize="200px"
           maxSize="35"
         >
-          <LeftSidebar />
+          <ErrorBoundary>
+            <LeftSidebar />
+          </ErrorBoundary>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel id="main-area" minSize="30">
-          <MainArea />
+          <ErrorBoundary>
+            <MainArea />
+          </ErrorBoundary>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel
@@ -45,7 +52,9 @@ export function Layout() {
           minSize="200px"
           maxSize="40"
         >
-          <RightSidebar />
+          <ErrorBoundary>
+            <RightSidebar />
+          </ErrorBoundary>
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>

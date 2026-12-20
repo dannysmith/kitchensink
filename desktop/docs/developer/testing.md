@@ -37,6 +37,8 @@ expect(rust.calls).toEqual([{ command: 'getAppVersion', args: {} }])
 
 A stub that throws makes the command fail. Calling `mockCommands` again replaces every earlier stub.
 
+The log plugin is faked for every test, so logging does nothing. Check what was logged with `expect(logError).toHaveBeenCalledWith(…)`. Fake any other plugin with `vi.mock` in the test that needs it.
+
 ## Where they go
 
 - **A test sits beside what it tests:** `MainArea.tsx` and `MainArea.test.tsx`.

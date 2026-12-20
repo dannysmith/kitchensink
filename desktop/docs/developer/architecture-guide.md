@@ -27,12 +27,18 @@ Rust, in `src-tauri/src/`:
 | `lib.rs`       | Starts the app. Nothing else                                                |
 | `commands/`    | What the front end can call, with a file for each area                      |
 | `bindings.rs`  | The list of commands, and the TypeScript generated from it                  |
+| `error.rs`     | What a command returns when it fails                                        |
+| `logging.rs`   | The log file                                                                |
+
+## Starting a window
+
+Each window has its own page and its own React tree, and shares nothing with the others. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers.
 
 ## Calling Rust
 
 Rust does everything that touches the machine. The front end calls it through `commands` from `@/lib/bindings`, which tauri-specta generates from the Rust, so both sides agree on names and types. Calling Tauri's own `invoke` is a lint error, because nothing checks what's passed to it.
 
-**A command that fails rejects its promise,** like any other async function. tauri-specta can return a result object instead, and Astro Editor has it do that. Here it doesn't, for three reasons: a query can call a command directly, an error nobody handles still reaches the log, and there's one way for a call to fail rather than two.
+**A command that fails rejects its promise** with an `AppError`, like any other async function. `errors-and-logging.md` has how to handle one. tauri-specta can return a result object instead, and Astro Editor has it do that. Here it doesn't, for three reasons: a query can call a command directly, an error nobody handles still reaches the log, and there's one way for a call to fail rather than two.
 
 To add a command:
 
