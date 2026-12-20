@@ -32,7 +32,7 @@ Either way:
 - **Write the label in title case,** because the menu bar shows it next to macOS's own.
 - **Say what it'll do,** as in "Hide Left Sidebar". Use `checked` for a choice between several, such as the theme.
 - **Return the promise if there is one.** If it fails, the user is told and the reason is logged, so a command doesn't need to handle its own errors.
-- **Add its id to `src/config/menu.ts`** if it belongs in the menu. Only those from `useAppCommands` can go there, which TypeScript checks.
+- **Add its id to `src/config/menu.ts`** if it belongs in the menu, and to `src/config/title-bar.ts` if it should have a button in the title bar. Only those from `useAppCommands` can go there, which TypeScript checks.
 
 It's then in the palette, the list of shortcuts and `bun run app run-command --list` without doing anything else.
 
@@ -44,11 +44,15 @@ TanStack Hotkeys matches them and knows how to write them on each platform. `Mod
 
 **Each is in the menu and in the page, but only runs once.** WebKit offers a key to the page first, and the menu only gets it if the page didn't want it.
 
-## The native menu
+## Buttons
 
-`src/config/menu.ts` is the menu, in order. Ids in kebab case are commands, and names in capitals are the system's own items, such as Copy and Quit, which work by themselves.
+`<CommandButton id="toggle-left-sidebar" />` is a button for a command that has an icon, with its label and shortcut in a tooltip. Clicking one leaves focus where it was, so the user can go on typing.
 
-`src/lib/menu.ts` builds it once, and then changes only the items whose commands did. It's macOS's only.
+## The menus
+
+`src/config/menu.ts` has a menu for each platform, in order. Ids in kebab case are commands, and names in capitals are the system's own items, such as Copy and Quit, which work by themselves.
+
+On macOS and Linux it's a native menu. `src/lib/menu.ts` builds it once, and then changes only the items whose commands did. On Windows there's nowhere to show one, so it's a menu in the title bar.
 
 - **A click ticks or unticks an item by itself,** whatever the command then does. `menu.ts` puts it right afterwards.
 - **Never give a native menu item an id.** Tauri has one click handler for each id, so when a right-click menu with the same command in it closed, the menu bar's item would stop working.
@@ -56,4 +60,4 @@ TanStack Hotkeys matches them and knows how to write them on each platform. `Mod
 
 ## Dev commands
 
-`src/lib/debug.ts` has commands that break the app on purpose, under Developer. A window's `dev.ts` adds them, so they aren't in a release build, and they still work when the window has crashed.
+`src/lib/debug.ts` has commands that break the app on purpose, and ones that show it as it looks on another platform. They're under Developer. A window's `dev.ts` adds them, so they aren't in a release build, and they still work when the window has crashed.

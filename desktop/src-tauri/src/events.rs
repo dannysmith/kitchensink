@@ -11,6 +11,11 @@ use crate::settings::Settings;
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
 pub struct SettingsChanged(pub Settings);
 
+/// The user asked to quit. The main window finishes what it's doing, and answers with
+/// the `answer_quit` command.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct QuitRequested;
+
 /// A message for the main window to show in its corner. It's for something that
 /// happens by itself. A command that fails returns an error, and its caller says so.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]

@@ -26,6 +26,8 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 - **Change settings through `settingsStore`,** which saves them. Rust has the defaults.
 - **Log with `@tauri-apps/plugin-log`,** never `console`. _(Oxlint)_
 - **A command that can fail returns `AppError`.** In the front end, use `toAppError` for what the user sees and `describeError` for the log.
+- **Anything that takes time to save registers with `beforeQuit`,** so that quitting waits for it.
+- **Ask `PLATFORM` from `@/lib/platform` which platform it is,** so that a dev build can look like another one.
 - **Put an `ErrorBoundary` around anything that could break by itself,** such as a panel.
 - **Colours come only from the tokens in `src/styles/tokens.css`,** which know light and dark. Never write one out or use Tailwind's palette. _(ast-grep)_
 - **Components adapt with container queries** (`@container`, `@md:`), not the window's width (`md:`). _(ast-grep)_
@@ -57,6 +59,7 @@ In `docs/developer/`. Read the ones for what you're changing.
 - `architecture-guide.md`: where things go, how the two sides talk, where state lives, and how to add a command
 - `app-data.md`: settings, the file they're in, and how to add one
 - `commands.md`: commands, the palette, shortcuts and the native menu
+- `cross-platform.md`: what differs on macOS, Windows and Linux, closing and quitting, and how to see the others on a Mac
 - `errors-and-logging.md`: where the log is, errors from Rust, and what happens to the ones nobody handles
 - `agent-tooling.md`: how `bun run app` works, and how to add a command to it
 - `styling.md`: tokens, light and dark, when to use plain CSS, and the styleguide

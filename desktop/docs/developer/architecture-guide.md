@@ -28,6 +28,10 @@ Rust, in `src-tauri/src/`:
 | --------------- | -------------------------------------------------------------------------- |
 | `lib.rs`        | Starts the app. Nothing else                                               |
 | `commands/`     | What the front end can call, with a file for each area                     |
+| `main_window.rs` | Makes the main window, and says what closing it does                      |
+| `window_state.rs` | Remembers its size and position                                          |
+| `quit.rs`       | Has quitting wait for the page. See `cross-platform.md`                    |
+| `links.rs`      | Opens links in the browser, and not in the app's window                    |
 | `settings.rs`   | The settings, and the file they're in. See `app-data.md`                   |
 | `files.rs`      | Writing files so that a crash can't break one                              |
 | `events.rs`     | What Rust tells the front end without being asked                          |
@@ -38,7 +42,7 @@ Rust, in `src-tauri/src/`:
 
 ## Starting a window
 
-Each window has its own page and its own React tree, and shares nothing with the others. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers. In dev it also loads the window's `dev.ts`, which lets agents drive it.
+Each window has its own page and its own React tree, and shares nothing with the others. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers. The main window is made hidden, and its entry point shows it once there's something in it. If that hasn't happened after five seconds, Rust shows it anyway. In dev it also loads the window's `dev.ts`, which lets agents drive it.
 
 ## Calling Rust
 

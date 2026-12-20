@@ -15,7 +15,7 @@ export function ErrorScreen({ error, resetErrorBoundary }: FallbackProps) {
       role="alert"
       // It may be standing in for the title bar
       data-tauri-drag-region
-      className="flex h-full flex-col items-center justify-center gap-4 overflow-y-auto p-4 text-center text-sm"
+      className="flex h-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background p-4 text-center text-sm"
     >
       <div>
         <p className="font-medium">Something went wrong</p>

@@ -16,7 +16,7 @@ import { Commands } from './Commands'
 import { LeftSidebar } from './LeftSidebar'
 import { MainArea } from './MainArea'
 import { RightSidebar } from './RightSidebar'
-import { TitleBar } from './TitleBar'
+import { TitleBar } from './title-bar/TitleBar'
 
 /** The window: three panes whose widths are remembered between launches. */
 export function Layout() {
@@ -39,6 +39,7 @@ export function Layout() {
       <Commands />
       <TitleBar />
       <ResizablePanelGroup
+        className="bg-background"
         defaultLayout={defaultLayout}
         onLayoutChanged={onLayoutChanged}
       >

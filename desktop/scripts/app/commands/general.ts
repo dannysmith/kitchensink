@@ -18,6 +18,7 @@ import {
   callPage,
   evaluate,
   navigate,
+  runCommand,
   waitForApp,
   windowInfo,
 } from '../bridge'
@@ -218,7 +219,7 @@ export const general: Group[] = [
         async run([id], flags) {
           if (flags.list) return print(await callPage('listCommands'))
           if (!id) throw new CliError('Which command? --list has them all')
-          print(`Ran "${await callPage('runCommand', id)}"`)
+          print(`Ran "${await runCommand(id)}"`)
         },
       }),
 

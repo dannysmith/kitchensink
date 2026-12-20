@@ -1,7 +1,9 @@
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import {
   BookOpenIcon,
   KeyboardIcon,
+  MaximizeIcon,
   MonitorIcon,
   MoonIcon,
   PanelLeftIcon,
@@ -12,6 +14,7 @@ import {
 
 import { commands, type Theme } from '@/lib/bindings'
 import type { CommandDefinitions } from '@/lib/commands'
+import { PLATFORM } from '@/lib/platform'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -54,6 +57,17 @@ export function useAppCommands() {
       shortcut: 'Mod+2',
       keywords: 'toggle panel',
       run: () => useUiStore.getState().toggleSidebar('right'),
+    },
+    'toggle-full-screen': {
+      label: 'Toggle Full Screen',
+      group: 'View',
+      icon: MaximizeIcon,
+      // macOS has its own, in its own menu item
+      ...(PLATFORM !== 'mac' && { shortcut: 'F11' }),
+      run: async () => {
+        const window = getCurrentWindow()
+        await window.setFullscreen(!(await window.isFullscreen()))
+      },
     },
     'theme-system': {
       label: 'System Theme',
@@ -101,6 +115,16 @@ export function useAppCommands() {
       keywords: 'logs errors debug',
       run: async () => {
         await commands.openLogFolder()
+      },
+    },
+    // Only in the menus on Windows and Linux. macOS has its own
+    quit: {
+      label: 'Quit',
+      group: 'View',
+      inPalette: false,
+      ...(PLATFORM !== 'mac' && { shortcut: 'Mod+Q' }),
+      run: async () => {
+        await commands.quit()
       },
     },
   } satisfies CommandDefinitions

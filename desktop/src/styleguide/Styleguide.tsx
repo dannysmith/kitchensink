@@ -6,7 +6,7 @@ export function Styleguide() {
   const shown = SECTIONS.filter(section => !wanted || section.id === wanted)
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-background">
       {/* Where the traffic lights are */}
       <div data-tauri-drag-region className="h-title-bar shrink-0" />
       <main className="min-h-0 flex-1 space-y-12 overflow-y-auto px-8 pb-8">

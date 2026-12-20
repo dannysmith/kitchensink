@@ -50,7 +50,9 @@ export const pageApi = {
     const style = document.createElement('style')
     style.id = 'agent-bridge-still'
     style.textContent =
-      '*, *::before, *::after { transition: none !important; caret-color: transparent !important; }'
+      '*, *::before, *::after { transition: none !important; caret-color: transparent !important; }' +
+      // What shows through the window isn't in the picture, so it'd have holes in it
+      'body { background: var(--background) !important; }'
     document.head.append(style)
   },
 

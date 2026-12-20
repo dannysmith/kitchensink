@@ -18,16 +18,25 @@ pub fn builder() -> Builder<tauri::Wry> {
         .commands(collect_commands![
             commands::app::get_app_version,
             commands::app::open_log_folder,
+            commands::app::show_window,
+            commands::app::quit,
+            commands::app::answer_quit,
             commands::settings::get_settings,
             commands::settings::save_settings,
             #[cfg(debug_assertions)]
             commands::debug::debug_fail,
             #[cfg(debug_assertions)]
+            commands::debug::debug_look_like,
+            #[cfg(debug_assertions)]
             commands::debug::debug_panic,
             #[cfg(debug_assertions)]
             commands::debug::debug_toast,
         ])
-        .events(collect_events![events::SettingsChanged, events::ShowToast])
+        .events(collect_events![
+            events::QuitRequested,
+            events::SettingsChanged,
+            events::ShowToast
+        ])
 }
 
 /// Writes the TypeScript. The dev app does it as it starts.

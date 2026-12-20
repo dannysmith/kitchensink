@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 
+import { beforeQuit } from '@/lib/before-quit'
 import {
   commands,
   defaultSettings,
@@ -45,6 +46,8 @@ async function save(settings: Settings) {
     }
   }
 }
+
+beforeQuit(() => saving)
 
 /** Gets the settings from Rust, and from then on, what other windows change. */
 export async function connectSettings() {

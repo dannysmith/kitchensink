@@ -32,7 +32,7 @@ export function Commands() {
   )
 
   useEffect(() => {
-    if (detectPlatform() === 'mac') return connectMenu()
+    if (detectPlatform() !== 'windows') return connectMenu()
   }, [])
 
   const close = () => useUiStore.getState().showDialog(null)

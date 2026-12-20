@@ -87,6 +87,15 @@
     --card-foreground: var(--foreground);
     --popover-foreground: var(--foreground);
 
+    /*** Window ***/
+    /* Over the material macOS puts behind the window. The rest of it is the background */
+    --title-bar: color-mix(
+      in oklab,
+      var(--background) var(--title-bar-strength),
+      transparent
+    );
+    --title-bar-strength: 60%;
+
     /*** Type ***/
     --font-ui:
       -apple-system, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
@@ -97,8 +106,10 @@
     /*** Shape ***/
     /* The other radii are worked out from this one */
     --radius: 0.5rem;
-    /* The traffic lights are placed to match it, in tauri.conf.json */
+    /* The traffic lights are placed to match it, in main_window.rs */
     --title-bar-height: 40px;
+    /* The room they take up */
+    --traffic-lights-width: 80px;
 
     /*** Motion ***/
     --motion-speed: 150ms;
@@ -119,6 +130,7 @@
       --line-strength: 55%;
       --fill-strength: 12%;
       --hover-strength: 20%;
+      --title-bar-strength: 100%;
       --muted-foreground: var(--foreground);
     }
   }

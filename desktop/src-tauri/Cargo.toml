@@ -22,6 +22,7 @@ serde = { version = "1", features = ["derive"] }
 tauri-plugin-clipboard-manager = "2"
 tauri-plugin-log = "2"
 tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
 
 # Typed commands. Release candidates can break between versions, so they're
 # pinned, and the three go up together
@@ -37,19 +38,26 @@ uuid = { version = "1", features = ["v4"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
+dispatch2 = "0.3"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = [
   "std",
+  "NSApplication",
   "NSBitmapImageRep",
   "NSImage",
   "NSImageRep",
+  "NSResponder",
+  "NSWindow",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
   "std",
   "NSData",
   "NSDictionary",
   "NSError",
+  "NSNotification",
+  "NSOperation",
   "NSString",
+  "block2",
 ] }
 objc2-web-kit = { version = "0.3", default-features = false, features = [
   "std",

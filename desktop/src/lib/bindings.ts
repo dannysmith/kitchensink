@@ -11,6 +11,12 @@ export const commands = {
 	getAppVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_app_version", undefined, options),
 	/** Shows the folder the logs are in, in Finder or its equivalent */
 	openLogFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_log_folder", undefined, options),
+	/** Shows the main window for the first time, once the page has something in it */
+	showWindow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("show_window", undefined, options),
+	/** Quits, once the page has finished what it's doing */
+	quit: (options?: InvokeOptions) => __TAURI_INVOKE<void>("quit", undefined, options),
+	/** The page's answer to `QuitRequested`: whether to quit. Without one, it quits now */
+	answerQuit: (quit: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("answer_quit", { quit }, options),
 	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<LoadedSettings>("get_settings", undefined, options),
 	/**
 	 * Saves the settings, follows them, and tells the other windows. The one that asked
@@ -18,6 +24,8 @@ export const commands = {
 	 */
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	debugFail: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_fail", undefined, options),
+	/** Gives the window the frame it has on another platform, as nearly as a Mac can */
+	debugLookLike: (platform: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_look_like", { platform }, options),
 	/**
 	 * Panics on a thread of its own, which a dev build survives. A release build
 	 * doesn't survive any panic.
@@ -29,6 +37,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	quitRequested: makeEvent<QuitRequested, QuitRequested>("quit-requested"),
 	settingsChanged: makeEvent<SettingsChanged, SettingsChanged>("settings-changed"),
 	showToast: makeEvent<ShowToast, ShowToast>("show-toast"),
 };
@@ -102,6 +111,12 @@ export type LoadedSettings = {
 };
 
 /**
+ *  The user asked to quit. The main window finishes what it's doing, and answers with
+ *  the `answer_quit` command.
+ */
+export type QuitRequested = null;
+
+/**
  *  Every setting, and its default. To add one, add a field, and its value to `default`.
  *  A file from before it was added gets the default.
  */
@@ -158,9 +173,13 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 export type MockCommandHandlers = {
     getAppVersion: () => string | Promise<string>,
     openLogFolder: () => null | Promise<null>,
+    showWindow: () => null | Promise<null>,
+    quit: () => void | Promise<void>,
+    answerQuit: (args: { quit: boolean }) => void | Promise<void>,
     getSettings: () => LoadedSettings | Promise<LoadedSettings>,
     saveSettings: (args: { settings: Settings }) => null | Promise<null>,
     debugFail: () => null | Promise<null>,
+    debugLookLike: (args: { platform: string }) => null | Promise<null>,
     debugPanic: () => void | Promise<void>,
     debugToast: () => null | Promise<null>,
 };
@@ -249,9 +268,13 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
         switch (cmd) {
             case "get_app_version": calls.push({ command: "getAppVersion", args }); return mockCommandHandler(mockHandlers.getAppVersion, "get_app_version", args);
             case "open_log_folder": calls.push({ command: "openLogFolder", args }); return mockCommandHandler(mockHandlers.openLogFolder, "open_log_folder", args);
+            case "show_window": calls.push({ command: "showWindow", args }); return mockCommandHandler(mockHandlers.showWindow, "show_window", args);
+            case "quit": calls.push({ command: "quit", args }); return mockCommandHandler(mockHandlers.quit, "quit", args);
+            case "answer_quit": calls.push({ command: "answerQuit", args }); return mockCommandHandler(mockHandlers.answerQuit, "answer_quit", args);
             case "get_settings": calls.push({ command: "getSettings", args }); return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);
             case "save_settings": calls.push({ command: "saveSettings", args }); return mockCommandHandler(mockHandlers.saveSettings, "save_settings", args);
             case "debug_fail": calls.push({ command: "debugFail", args }); return mockCommandHandler(mockHandlers.debugFail, "debug_fail", args);
+            case "debug_look_like": calls.push({ command: "debugLookLike", args }); return mockCommandHandler(mockHandlers.debugLookLike, "debug_look_like", args);
             case "debug_panic": calls.push({ command: "debugPanic", args }); return mockCommandHandler(mockHandlers.debugPanic, "debug_panic", args);
             case "debug_toast": calls.push({ command: "debugToast", args }); return mockCommandHandler(mockHandlers.debugToast, "debug_toast", args);
             default:

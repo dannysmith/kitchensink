@@ -32,5 +32,6 @@ Settings are fetched before a window draws anything, so it never shows the wrong
 
 ## Everything else
 
+- **The window's size and position** are in `window-state.json`, which `window_state.rs` writes when the window closes and when the app quits. On a Mac that's the same folder as the settings. On Windows and Linux it's the one for what belongs to this computer (`app_local_data_dir`).
 - **The sidebars' widths** are in the webview's `localStorage`, saved by `react-resizable-panels`. Only put things there that nobody would mind losing.
 - **The log** is in a folder of its own. See `errors-and-logging.md`.

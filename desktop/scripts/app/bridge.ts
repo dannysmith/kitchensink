@@ -118,6 +118,18 @@ export async function callPage<Name extends keyof PageFunctions>(
   return result as Awaited<ReturnType<PageFunctions[Name]>>
 }
 
+/** Runs one of the app's commands, and gives its label. */
+export async function runCommand(id: string) {
+  try {
+    return await callPage('runCommand', id)
+  } catch (error) {
+    // A command that reloads the page takes its own answer with it
+    if (!String(error).includes('the page reloaded')) throw error
+    await waitForPage()
+    return id
+  }
+}
+
 /** Loads another page, or the same one again, and waits until it's ready. */
 export async function navigate(to: { url: string } | { reload: true }) {
   // The page that's there now is marked, so one without the mark is the new one

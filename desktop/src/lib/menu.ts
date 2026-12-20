@@ -1,3 +1,4 @@
+import { detectPlatform } from '@tanstack/react-hotkeys'
 import { defaultWindowIcon, getName, getVersion } from '@tauri-apps/api/app'
 import {
   type AboutMetadata,
@@ -8,7 +9,7 @@ import {
   Submenu,
 } from '@tauri-apps/api/menu'
 
-import { MENU, type SystemItem } from '@/config/menu'
+import { LINUX_MENU, MAC_MENU, type SystemItem } from '@/config/menu'
 import { findCommand, useCommandStore } from '@/stores/commandStore'
 
 import { type Command, runCommand } from './commands'
@@ -28,7 +29,7 @@ let built = false
 let syncing = Promise.resolve()
 
 /**
- * Builds the native menu from `config/menu.ts`, and keeps its items matching their
+ * Builds the native menu from `config/menu.ts`, for macOS or Linux, and keeps its items matching their
  * commands until the function it returns is called.
  */
 export function connectMenu() {
@@ -45,8 +46,11 @@ function sync() {
 }
 
 async function build() {
+  // The real platform, even when a dev build looks like another
+  const isMac = detectPlatform() === 'mac'
+  const layout = isMac ? MAC_MENU : LINUX_MENU
   const submenus = await Promise.all(
-    MENU.map(async ({ label, items }) =>
+    layout.map(async ({ label, items }) =>
       Submenu.new({
         text: label,
         items: await Promise.all(
@@ -62,9 +66,10 @@ async function build() {
   await menu.setAsAppMenu()
   built = true
 
+  if (!isMac) return
   // macOS adds its own items to these two: the open windows, and a search
   const named = (label: string) =>
-    submenus[MENU.findIndex(submenu => submenu.label === label)]
+    submenus[layout.findIndex(submenu => submenu.label === label)]
   await named('Window')?.setAsWindowsMenuForNSApp()
   await named('Help')?.setAsHelpMenuForNSApp()
 }

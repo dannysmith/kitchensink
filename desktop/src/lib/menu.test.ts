@@ -6,9 +6,10 @@ import { useCommandStore } from '@/stores/commandStore'
 import type { CommandDefinitions } from './commands'
 import { connectMenu } from './menu'
 
-vi.mock('@/config/menu', () => ({
-  MENU: [{ label: 'View', items: ['turn-on-tap', 'hot-water', 'Copy'] }],
-}))
+vi.mock('@/config/menu', () => {
+  const menu = [{ label: 'View', items: ['turn-on-tap', 'hot-water', 'Copy'] }]
+  return { MAC_MENU: menu, LINUX_MENU: menu }
+})
 
 // Stands in for the native menu, and keeps what would be sent to Rust
 const { items, calls } = vi.hoisted(() => ({

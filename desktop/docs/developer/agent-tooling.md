@@ -34,6 +34,7 @@ The dev window is usually behind others, and WebKit does less for a window nobod
 ## Things to know
 
 - **`eval` can't change a store by importing it.** Once Vite has hot-reloaded a file, importing it again gets a second copy, and the window goes on using the first. Add an action to the window's `dev.ts`, or use one that's there.
+- **`run-command debug-look-like-windows`** shows the window as it is on Windows, and there's one for `linux`. It lasts until `debug-look-like-mac`.
 - **`theme` changes the setting,** as the user would. `shot` only changes the window, and puts it back.
 
 ## What it can't do

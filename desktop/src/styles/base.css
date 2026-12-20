@@ -31,6 +31,11 @@
     -webkit-user-select: none;
   }
 
+  /* So the window's material shows through. Anything over it has its own background */
+  [data-platform='mac'] body {
+    background: transparent;
+  }
+
   input:not([type='checkbox'], [type='radio'], [type='range'], [type='button']),
   textarea,
   [contenteditable='true'] {

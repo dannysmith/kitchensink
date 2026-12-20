@@ -2,12 +2,13 @@
 
 use std::thread;
 
-use tauri::AppHandle;
+use tauri::{AppHandle, WebviewWindow};
 use tauri_specta::Event;
 
 use crate::{
     error::{AppError, ErrorKind},
     events::{ShowToast, ToastKind},
+    main_window,
 };
 
 #[tauri::command]
@@ -16,6 +17,24 @@ pub fn debug_fail() -> Result<(), AppError> {
         kind: ErrorKind::Unexpected,
         message: "This command fails on purpose".into(),
     })
+}
+
+/// Gives the window the frame it has on another platform, as nearly as a Mac can
+#[tauri::command]
+pub fn debug_look_like(window: WebviewWindow, platform: &str) -> Result<(), AppError> {
+    #[cfg(target_os = "macos")]
+    {
+        use tauri::TitleBarStyle;
+
+        window.set_decorations(platform != "windows")?;
+        window.set_title_bar_style(match platform {
+            "linux" => TitleBarStyle::Visible,
+            _ => TitleBarStyle::Overlay,
+        })?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (window, platform);
+    Ok(())
 }
 
 /// Panics on a thread of its own, which a dev build survives. A release build
@@ -33,6 +52,6 @@ pub fn debug_toast(app: AppHandle) -> Result<(), AppError> {
         message: "Hello from Rust".into(),
         description: Some("It can say something without being asked".into()),
     }
-    .emit_to(&app, "main")?;
+    .emit_to(&app, main_window::LABEL)?;
     Ok(())
 }

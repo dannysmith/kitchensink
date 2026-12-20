@@ -7,8 +7,12 @@ mod dev_identity;
 mod error;
 mod events;
 mod files;
+mod links;
 mod logging;
+mod main_window;
+mod quit;
 mod settings;
+mod window_state;
 
 use tauri::{Manager, RunEvent};
 // Only the agent bridge uses it. Cargo would warn about that in a release build
@@ -29,6 +33,10 @@ pub fn run() {
     let bindings = bindings::builder();
 
     tauri::Builder::default()
+        // First, so that a second copy stops before it's done anything
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _folder| {
+            main_window::bring_back(app);
+        }))
         .plugin(logging::plugin())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
@@ -41,6 +49,10 @@ pub fn run() {
             settings::apply(app.handle(), &settings.get().settings);
             app.manage(settings);
 
+            main_window::create(app)?;
+            #[cfg(target_os = "macos")]
+            quit::hook_into_macos(app.handle());
+
             #[cfg(debug_assertions)]
             {
                 dev_identity::set_title(app)?;
@@ -50,7 +62,8 @@ pub fn run() {
         })
         .build(context)
         .expect("error while building tauri application")
-        .run(|_app, event| {
+        .run(|app, event| {
+            main_window::on_event(app, &event);
             if let RunEvent::Exit = event {
                 #[cfg(debug_assertions)]
                 agent_bridge::stop();

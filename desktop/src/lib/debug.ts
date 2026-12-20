@@ -1,15 +1,34 @@
+import type { HotkeyPlatform } from '@tanstack/react-hotkeys'
+
+import { beforeQuit } from './before-quit'
 import { commands } from './bindings'
 import type { CommandDefinitions } from './commands'
+import { LOOK_LIKE_KEY, PLATFORM } from './platform'
 
 const send = (event: string) => () => {
   window.dispatchEvent(new Event(event))
 }
 
+/** Reloads the window as it would be on another platform. `dev.ts` gives it the frame. */
+const lookLike = (platform: HotkeyPlatform, label: string) =>
+  ({
+    label: `Look Like ${label}`,
+    group: 'Developer',
+    checked: PLATFORM === platform,
+    run: () => {
+      localStorage.setItem(LOOK_LIKE_KEY, platform)
+      location.reload()
+    },
+  }) as const
+
 /**
- * Dev only. Ways to break the app on purpose, to see what it does about it. Each should
- * end up in the log.
+ * Dev only. Shows the other platforms' title bars, and breaks the app on purpose, to see
+ * what it does about it. Each of those should end up in the log.
  */
 export const debugCommands = {
+  'debug-look-like-mac': lookLike('mac', 'macOS'),
+  'debug-look-like-windows': lookLike('windows', 'Windows'),
+  'debug-look-like-linux': lookLike('linux', 'Linux'),
   'debug-crash-panel': {
     label: 'Crash the Main Area',
     group: 'Developer',
@@ -49,6 +68,13 @@ export const debugCommands = {
     group: 'Developer',
     run: async () => {
       await commands.debugToast()
+    },
+  },
+  'debug-refuse-quit': {
+    label: 'Refuse to Quit',
+    group: 'Developer',
+    run: () => {
+      beforeQuit(() => Promise.reject(new Error('It was told to refuse')))
     },
   },
   'debug-panic': {
