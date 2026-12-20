@@ -5,8 +5,9 @@ use std::io;
 use serde::Serialize;
 use specta::Type;
 
-/// Reaches the front end as it is, so the message is one the user can read. A
-/// command returns `Result<_, AppError>`, and `?` turns the errors below into one.
+/// Reaches the front end as it is, and its message may be shown to the user. A command
+/// returns `Result<_, AppError>`, and `?` turns the errors below into one, with the
+/// error's own message. Where that wouldn't mean much to the user, write one that does.
 #[derive(Debug, Serialize, Type)]
 pub struct AppError {
     pub kind: ErrorKind,
@@ -20,8 +21,10 @@ pub struct AppError {
 pub enum ErrorKind {
     /// Something outside the app couldn't be opened
     CouldNotOpen,
-    /// Something couldn't be written to disk
-    CouldNotSave,
+    /// A file or folder couldn't be read or written
+    Files,
+    /// What was asked for can't be done, such as adding a dish with no text
+    Invalid,
     /// Nothing the user did, and nothing they can put right
     Unexpected,
 }
@@ -29,7 +32,7 @@ pub enum ErrorKind {
 impl From<io::Error> for AppError {
     fn from(error: io::Error) -> Self {
         Self {
-            kind: ErrorKind::CouldNotSave,
+            kind: ErrorKind::Files,
             message: error.to_string(),
         }
     }

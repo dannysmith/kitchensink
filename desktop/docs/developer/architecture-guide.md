@@ -40,17 +40,18 @@ Rust, in `src-tauri/src/`:
 | `bindings.rs`   | The list of commands and events, and the TypeScript generated from it      |
 | `error.rs`      | What a command returns when it fails                                       |
 | `logging.rs`    | The log file                                                               |
+| `dev_identity.rs` | Keeps a dev build apart from the installed app. Debug builds only    |
 | `agent_bridge/` | Lets agents drive the app. Debug builds only                               |
 
 ## Starting a window
 
-Each window has its own page and its own React tree, and shares nothing with the others. `windows.md` has how they talk, and how to add one. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers. The main window is made hidden, and its entry point shows it once there's something in it. If that hasn't happened after five seconds, Rust shows it anyway. In dev it also loads the window's `dev.ts`, which lets agents drive it.
+Each window has its own page and its own React tree. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`), which gives every window the same error handling and providers. `windows.md` has the rest.
 
 ## Calling Rust
 
 Rust does everything that touches the machine. The front end calls it through `commands` from `@/lib/bindings`, which tauri-specta generates from the Rust, so both sides agree on names and types. Calling Tauri's own `invoke` is a lint error, because nothing checks what's passed to it.
 
-**A command that fails rejects its promise** with an `AppError`, like any other async function. `errors-and-logging.md` has how to handle one. tauri-specta can return a result object instead, and Astro Editor has it do that. Here it doesn't, for three reasons: a query can call a command directly, an error nobody handles still reaches the log, and there's one way for a call to fail rather than two.
+**A command that fails rejects its promise** with an `AppError`, like any other async function. `errors-and-logging.md` has how to handle one. tauri-specta can return a result object instead. It doesn't here, because a query can call a command directly, an error nobody handles still reaches the log, and there's one way for a call to fail rather than two.
 
 To add a command:
 
@@ -61,8 +62,6 @@ To add a command:
 To send the front end something it didn't ask for, add an event to `events.rs` and to `collect_events![]`, and listen with `events` from `@/lib/bindings`. `useRustToasts` is the one to copy.
 
 Types that cross over derive `specta::Type`. Keep 64-bit integers out of them, because JavaScript can't hold the large ones.
-
-tauri-specta, specta and specta-typescript are release candidates that can break between versions. They're pinned in `Cargo.toml`, and go up together.
 
 ## State
 
@@ -76,13 +75,11 @@ Where the data comes from decides where it lives:
 
 Settings are the exception. They come from Rust but live in a store, because a change shows before it's saved. `app-data.md` has how.
 
-**Stores** are one to a file, called `use<Thing>Store`, with their actions inside. `uiStore` is the one to copy. Split them by how often they change.
+**Stores** are one to a file, called `use<Thing>Store`, with their actions inside. `uiStore` is the one to copy.
 
 - **Select each value:** `useUiStore(state => state.sidebars.left)`. Destructuring the store renders the component again whenever anything in it changes.
 - **Read with `getState()` outside rendering,** in event handlers, effects and `lib/`. It's always current, and doesn't subscribe to anything.
 - **Wrap a selector that makes an object or an array in `useShallow`.** It's a new one every time otherwise, and the component loops.
-
-**Windows share nothing.** Each has its own stores and its own cache. Anything two windows need is held by Rust, which tells them when it changes, as it does with settings.
 
 **Hide panels, don't unmount them.** A panel that's unmounted loses its scroll position and whatever was being typed in it. `useSidebarPanel` collapses the sidebars to no width. The right sidebar's panels stay mounted in React's `Activity`, which stops their effects while they can't be seen, so they do no work.
 
@@ -103,3 +100,17 @@ The defaults in `lib/query-client.ts` suit an app reading from its own machine. 
 Each window has a file in `src-tauri/capabilities/`, named after it, listing the Tauri features it may use. Add a permission when something needs it.
 
 The content security policy in `tauri.conf.json` allows the app's own files, calls to Rust, and images written into the page as data. Anything loaded or fetched from elsewhere has to be added to it. Requests made from Rust aren't affected.
+
+## Adding things
+
+Where to start, for each of the usual ways to extend the app. The doc in the last column has the steps.
+
+| To add                            | Start in                                                   | Then see             |
+| --------------------------------- | ---------------------------------------------------------- | -------------------- |
+| Something the user can do         | `useAppCommands`, or `useCommands` in a component          | `commands.md`        |
+| Something the front end asks Rust | A file in `src-tauri/src/commands/`                        | "Calling Rust" above |
+| A setting                         | `Settings` in `settings.rs`                                | `app-data.md`        |
+| A panel in the right sidebar      | `config/right-panels.ts`                                   | `ui-patterns.md`     |
+| A window                          | A folder in `src/windows/`                                 | `windows.md`         |
+| A component                       | The styleguide, to see whether there's one already         | `ui-patterns.md`     |
+| An agent command                  | `agentActions` in the window's `dev.ts`                    | `agent-tooling.md`   |

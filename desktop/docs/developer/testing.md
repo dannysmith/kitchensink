@@ -1,6 +1,6 @@
 # Testing
 
-`bun run check:all` runs every test on both sides. `bun run test` runs the front end's in watch mode, and `bun run rust:test` runs Rust's. `bun test` is bun's own runner and doesn't work here.
+`bun run check:all` runs every test on both sides. `bun run test` runs the front end's in watch mode, and `bun run rust:test` runs Rust's. `bun run test:app` runs the smoke tests below, on bun's own runner. Plain `bun test` would try to run Vitest's tests, and fail.
 
 ## What to test where
 
@@ -11,7 +11,7 @@ Test each behaviour at the cheapest level that can see it go wrong.
 | Rust            | Logic, and anything that touches files              | Plain functions, `tempfile`      |
 | `lib/`          | Logic with no React in it                           | Plain input and output           |
 | Components      | What the user sees and does, and what Rust is asked | `renderWithProviders`, jsdom     |
-| The running app | Layout, WebKit, native menus and windows            | By looking, with `bun run app`. Avoid automated tests which require this.   |
+| The running app | Layout, WebKit, native menus and windows            | By looking, with `bun run app`, and the few smoke tests below |
 
 Logic inside a component belongs in `lib/` with a test of its own, not in a render.
 
@@ -44,6 +44,14 @@ Every store goes back to how it started after each test. Some of the outside wor
 - **Native menus and the window,** in `src/test/native.ts`. `nativeMenu` has what was made and what popped up, `clickMenuItem` clicks an item, and `nativeWindow`'s functions are spies.
 
 Fake any other plugin with `vi.mock` in the test that needs it. To test how something looks on another platform, set the key a dev build uses, before anything reads it, as `TitleBar.windows.test.tsx` does.
+
+## Smoke tests
+
+`bun run test:app` runs a few tests of the running dev app, in `scripts/app/app.smoke.ts`. They're for what only the whole app can show: that both windows are there, that a dish dropped in the quick pane reaches the main window, that a change of theme reaches both, and that a panel that crashes leaves the rest working. They put everything back as it was.
+
+Nothing runs them by itself, and CI can't, because they need the app running. Run them after a change that touches more than one part of the app.
+
+**Keep them to about five.** Each one is slow, and needs the app, and anything a component test can see belongs in one of those. Add one only for something that's gone wrong between the parts.
 
 ## Where they go
 

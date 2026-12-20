@@ -5,27 +5,27 @@ import type { ComponentProps } from 'react'
 
 /** Minimise, maximise and close, for Windows, where the page draws the title bar. */
 export function WindowControls({ maximized }: { maximized: boolean }) {
-  const window = () => getCurrentWindow()
+  const appWindow = () => getCurrentWindow()
   return (
     // Right to the window's edge, so they can be hit without aiming
     <div className="-mr-2 ml-1 flex h-full">
       <Control
         aria-label="Minimize"
-        onClick={() => void window().minimize()}
+        onClick={() => void appWindow().minimize()}
         className="hover:bg-accent"
       >
         <MinusIcon />
       </Control>
       <Control
         aria-label={maximized ? 'Restore' : 'Maximize'}
-        onClick={() => void window().toggleMaximize()}
+        onClick={() => void appWindow().toggleMaximize()}
         className="hover:bg-accent"
       >
         {maximized ? <CopyIcon className="-scale-x-100" /> : <SquareIcon />}
       </Control>
       <Control
         aria-label="Close"
-        onClick={() => void window().close()}
+        onClick={() => void appWindow().close()}
         className="hover:bg-destructive hover:text-background"
       >
         <XIcon />

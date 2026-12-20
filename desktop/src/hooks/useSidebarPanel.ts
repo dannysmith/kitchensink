@@ -30,6 +30,9 @@ export function useSidebarPanel(side: Side) {
     panelRef,
     collapsible: true,
     collapsedSize: 0,
+    // Its width stays as it is when the window's resized, and the main area changes.
+    // As a share of the window, a smaller window would squeeze it shut
+    groupResizeBehavior: 'preserve-pixel-size',
     // Its controls could still take focus at no width
     inert: !showing,
     onResize({ asPercentage }) {

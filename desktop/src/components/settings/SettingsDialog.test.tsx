@@ -47,7 +47,7 @@ it('saves a change at once, and leaves the other settings alone', async () => {
 it("puts the control back if a change can't be saved", async () => {
   saveSettings.mockImplementation(() =>
     // oxlint-disable-next-line typescript/prefer-promise-reject-errors
-    Promise.reject({ kind: 'couldNotSave', message: 'The disk is full' })
+    Promise.reject({ kind: 'files', message: 'The disk is full' })
   )
   openSettings()
   await userEvent.click(screen.getByRole('switch'))

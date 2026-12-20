@@ -31,6 +31,7 @@ To see exactly what a change did to the look, take a shot before and after and c
 - **A number from `tree` or a label is better than a CSS selector,** because it's what the user would see.
 - **Native UI can't be seen or clicked:** menus, file pickers and the traffic lights. Don't open a file picker, or right-click anything that has a native menu, such as a dish. Only Danny can close them.
 - **`app seed`** puts the dishes in a known state. Run it before a picture of the main window.
+- **`app quick-pane show`** opens the quick pane over whatever Danny's doing. Act on it with `--window=quick-pane`, and hide it again as soon as you've finished.
 - **Keys sent with `key` don't reach the native menu.**
 - **After changing anything in `src/lib/agent-bridge/`, run `app reload`.**
 - **Put the app back** to how you found it when you've finished: its size, and the page it was on.

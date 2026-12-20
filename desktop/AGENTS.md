@@ -10,9 +10,10 @@ bun run fix:all     # fixes lint and formatting
 bun run bindings    # regenerates src/lib/bindings.ts after a change to a Rust command
 bun run tauri:dev   # the dev app. Danny runs this, so never start it
 bun run app help    # see and drive the running dev app, and read its logs
+bun run test:app    # the smoke tests, which need the dev app running
 ```
 
-Each step of `check:all` is a script of its own, so one can be rerun alone. Tests run with `bun run test:run`, which is Vitest. `bun test` is bun's own runner.
+Each step of `check:all` is a script of its own, so one can be rerun alone. Tests run with `bun run test:run`, which is Vitest. `bun test` is bun's own runner, which only the smoke tests use.
 
 ## Rules
 
@@ -20,9 +21,9 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 
 - **Call Rust through `commands` from `@/lib/bindings`,** never `invoke`. _(Oxlint)_
 - **Never edit `src/lib/bindings.ts`.** It's generated, and committed. _(cargo test)_
-- **Hooks go in `src/hooks/`, and `src/lib/` has no React in it.** _(ast-grep)_
+- **Hooks go in `src/hooks/`, and `src/lib/` has no React in it.** _(ast-grep, which finds hooks in the wrong place)_
 - **Select each value from a store,** and never destructure one. Outside rendering, read with `getState()`. _(ast-grep)_
-- **Anything the user can do is a command,** in `useAppCommands` or added with `useCommands`. Don't write a shortcut, a menu item or a palette entry any other way.
+- **Anything the user can do in the main window is a command,** in `useAppCommands` or added with `useCommands`. Don't write a shortcut, a menu item or a palette entry any other way.
 - **Change settings through `settingsStore`,** which saves them. Rust has the defaults.
 - **Log with `@tauri-apps/plugin-log`,** never `console`. _(Oxlint)_
 - **A command that can fail returns `AppError`.** In the front end, use `toAppError` for what the user sees and `describeError` for the log.
@@ -35,7 +36,7 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 - **Look in the styleguide before building a component,** and add every shared one to it.
 - **Don't write `useMemo`, `useCallback` or `React.memo` by default.** The React Compiler does it.
 - **Every component and hook must compile with the React Compiler.** It can't handle some syntax, such as `try`/`finally` or a `throw` inside `try`. Move that logic into a plain function. A vendored component can opt out with `'use no memo'`. _(Oxlint, Vite)_
-- **Keep `oxc-transform-react` in the range `@vitejs/plugin-react` asks for** in its peer dependencies. It's the React Compiler's Rust port, and it's still experimental. Newer versions install without an error, and some have given stale values.
+- **Keep `oxc-transform-react` in the range `@vitejs/plugin-react` asks for** in its peer dependencies. It's the React Compiler's Rust port. Versions outside that range install without an error, and can compile components that show stale values.
 - **Merge class names with `cn` from the `cn` package.** It's shadcn's own, and replaces `clsx` and `tailwind-merge`.
 - **Check your work in the running app** with `bun run app`, in light and dark. The `app-control` skill says how.
 - **Test in the app, not Chrome.** A Mac uses WebKit, where some CSS that works in Chrome doesn't.

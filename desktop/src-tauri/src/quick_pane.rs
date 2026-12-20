@@ -5,7 +5,7 @@
 //! On macOS it's a panel, which can open over an app that's full screen without bringing
 //! Kitchen Sink forward. Elsewhere it's a window that stays on top.
 //!
-//! Taskdn's quick pane taught us these about panels, the hard way:
+//! What a panel needs, and what crashes one:
 //!
 //! - **It opens over full screen** only with all four of: a status level, a non-activating
 //!   style, and `full_screen_auxiliary` and `can_join_all_spaces`. A window that activates
@@ -15,18 +15,25 @@
 //! - **Closing the main window hides that window, never the app.** Showing a panel while
 //!   the app is hidden brings back every window.
 //! - **It isn't a window in every way.** Some of a window's calls crash on it, such as
-//!   asking whether it's maximised or changing its frame. Tauri's window-state plugin did
-//!   the first, so ours only looks at the main window.
+//!   asking whether it's maximised or changing its frame. Tauri's window-state plugin asks
+//!   every window whether it's maximised, so ours only looks at the main window.
 //! - **It's hidden, and the shortcut let go, as the app quits.** Otherwise it crashes.
+//! - **Everything done to it is done on the main thread.** A call from another crashes,
+//!   and an `async` command runs on another, so one that shows or hides it can't be.
 
 use std::sync::Mutex;
 
+#[cfg(target_os = "macos")]
+use tauri::LogicalPosition;
+#[cfg(not(target_os = "macos"))]
+use tauri::PhysicalPosition;
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent,
-    Wry,
+    AppHandle, Manager, Position, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry,
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
+#[cfg(target_os = "macos")]
+use crate::window_state::Area;
 use crate::{
     error::{AppError, ErrorKind},
     links,
@@ -37,7 +44,7 @@ pub const LABEL: &str = "quick-pane";
 
 /// The card, with room round it for its shadow
 const WIDTH: f64 = 600.0;
-const HEIGHT: f64 = 120.0;
+const HEIGHT: f64 = 150.0;
 
 /// A dev build has a shortcut of its own, so it can run next to the installed app.
 /// They're written as the front end writes them, and `accelerator` converts them.
@@ -57,7 +64,7 @@ tauri_nspanel::tauri_panel! {
     })
 }
 
-/// What every window of ours has, whichever way it's made.
+/// What the pane has, whether it's a panel or a window.
 fn window_basics(
     builder: WebviewWindowBuilder<'_, Wry, AppHandle>,
     app: AppHandle,
@@ -164,8 +171,31 @@ pub fn hide(app: &AppHandle) {
     }
 }
 
-/// A fifth of the way down the display the mouse is on, in the middle.
-fn where_to_show(app: &AppHandle) -> Option<PhysicalPosition<i32>> {
+/// A fifth of the way down the display the mouse is on, in the middle. A Mac measures
+/// where displays are in points, but gives the mouse in pixels at the main display's
+/// scale, so it's worked out in points there.
+#[cfg(target_os = "macos")]
+fn where_to_show(app: &AppHandle) -> Option<Position> {
+    let main = app.primary_monitor().ok().flatten()?;
+    let mouse = app
+        .cursor_position()
+        .ok()?
+        .to_logical::<f64>(main.scale_factor());
+    let displays = app.available_monitors().ok()?;
+    let display = displays
+        .iter()
+        .map(Area::of)
+        .find(|display| display.contains(mouse.x, mouse.y))
+        .unwrap_or_else(|| Area::of(&main));
+    Some(Position::Logical(LogicalPosition::new(
+        display.x + (display.width - WIDTH) / 2.0,
+        display.y + display.height / 5.0,
+    )))
+}
+
+/// Elsewhere, displays and the mouse are all measured in pixels.
+#[cfg(not(target_os = "macos"))]
+fn where_to_show(app: &AppHandle) -> Option<Position> {
     let mouse = app.cursor_position().ok()?;
     let display = app
         .monitor_from_point(mouse.x, mouse.y)
@@ -174,10 +204,10 @@ fn where_to_show(app: &AppHandle) -> Option<PhysicalPosition<i32>> {
         .or_else(|| app.primary_monitor().ok().flatten())?;
     let (at, size, scale) = (display.position(), display.size(), display.scale_factor());
     let width = (WIDTH * scale) as i32;
-    Some(PhysicalPosition::new(
+    Some(Position::Physical(PhysicalPosition::new(
         at.x + (size.width as i32 - width) / 2,
         at.y + size.height as i32 / 5,
-    ))
+    )))
 }
 
 pub fn on_event(app: &AppHandle, event: &RunEvent) {
@@ -211,9 +241,6 @@ pub fn follow_settings(app: &AppHandle, settings: &QuickPaneSettings) -> Result<
     }
 
     let shortcuts = app.global_shortcut();
-    if let Some(old) = registered.take() {
-        let _ = shortcuts.unregister(old.as_str());
-    }
     if let Some(new) = &wanted {
         let registering = shortcuts.on_shortcut(new.as_str(), |app, _, event| {
             if event.state == ShortcutState::Pressed {
@@ -222,10 +249,13 @@ pub fn follow_settings(app: &AppHandle, settings: &QuickPaneSettings) -> Result<
         });
         if let Err(error) = registering {
             return Err(AppError {
-                kind: ErrorKind::CouldNotSave,
+                kind: ErrorKind::Invalid,
                 message: format!("The shortcut couldn't be used: {error}"),
             });
         }
+    }
+    if let Some(old) = registered.take() {
+        let _ = shortcuts.unregister(old.as_str());
     }
     *registered = wanted;
     Ok(())

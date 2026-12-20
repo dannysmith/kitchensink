@@ -40,7 +40,7 @@ it("asks the main window to open the quick pane's settings", async () => {
   )
 
   expect(runCommandIn).toHaveBeenCalledExactlyOnceWith({
-    window: 'main',
+    target: 'main',
     command: 'quick-pane-settings',
   })
 })

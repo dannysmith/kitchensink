@@ -26,10 +26,12 @@ pub fn save_settings(
     file: State<SettingsFile>,
     settings: Settings,
 ) -> Result<(), AppError> {
-    settings::apply(&app, &settings)?;
-    if let Err(error) = file.save(settings.clone()) {
+    let before = file.get().settings;
+    let saving =
+        settings::apply(&app, &settings, Some(&before)).and_then(|()| file.save(settings.clone()));
+    if let Err(error) = saving {
         // Back to what's in the file, which the front end goes back to as well
-        let _ = settings::apply(&app, &file.get().settings);
+        let _ = settings::apply(&app, &before, Some(&settings));
         return Err(error);
     }
     SettingsChanged(settings).emit_filter(

@@ -27,7 +27,7 @@ export const agentActions = {
   addDish: (text: string) => commands.addDish(text),
 
   showQuickPane: async (show: boolean) => {
-    await (show ? commands.toggleQuickPane() : commands.hideQuickPane())
+    await (show ? commands.showQuickPane() : commands.hideQuickPane())
   },
 
   /** Puts the sink, and what's showing of it, in the same state every time. */

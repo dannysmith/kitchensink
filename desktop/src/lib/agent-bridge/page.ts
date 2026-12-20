@@ -1,4 +1,5 @@
 import { findCommand, useCommandStore } from '@/stores/commandStore'
+import { PLATFORM } from '@/lib/platform'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 import type { Theme } from '../bindings'
@@ -204,7 +205,7 @@ export const pageApi = {
 
   /** Sends a key combo, such as `mod+shift+p`, to whatever has focus. */
   async key(combo: string) {
-    const init = keyEventInit(combo, navigator.userAgent.includes('Mac'))
+    const init = keyEventInit(combo, PLATFORM === 'mac')
     const el = document.activeElement ?? document.body
     const handled = !el.dispatchEvent(new KeyboardEvent('keydown', init))
     // Only a real Enter submits a form by itself

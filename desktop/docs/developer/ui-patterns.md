@@ -8,11 +8,11 @@ The styleguide shows every component below in each of its states (`styling.md` s
 | ---------------------- | --------------------------------------------------------------------- |
 | `components/ui/`       | shadcn's components, in kebab-case files, close to how shadcn has them |
 | `components/settings/` | The settings dialog, its panes, and the rows and inputs they're made of |
-| `components/controls/` | Our own controls: `FolderPicker`, `IconButton`, `IconTabsList`, `SelectList`, `Shortcut`, `TagInput` |
+| `components/controls/` | Our own controls, such as `SelectList` and `TagInput`                |
 | `components/commands/` | The command palette and the list of shortcuts                         |
 | `components/form/`     | What goes round a control in a form, and `ExampleForm`, which has every kind of field |
 | `components/sidebar/`  | Sections and rows for a sidebar                                       |
-| `components/dishes/`   | The example. Take it out with `lib/dishes.ts`, `dishStore` and `dishes.rs` |
+| `components/dishes/`   | The example. Anything named for a dish or a sink belongs to it, and so do `app seed` and the quick pane |
 | `components/errors/`   | Error boundaries, and what they show                                  |
 | `components/<feature>/`| Everything else, by feature                                           |
 
@@ -63,7 +63,7 @@ Some have changes that adding them again would lose:
 - **`opens` is for a control that opens something,** such as a select. Otherwise clicking its label would open it.
 - **An error takes the place of the help,** so it should say enough by itself.
 - **`FormGrid` has two columns where there's room.** `wide` makes a field take both.
-- **There's no form library.** A field reads its value from state and writes it back. React Hook Form and Zustand together looped for ever in Astro Editor.
+- **There's no form library.** A field reads its value from state and writes it back. A form library keeps its own copy of the values, and keeping that in step with a store can loop.
 
 `SettingGroup` and `SettingRow` do the same for settings, with the control at the end of the row, or under the label where it's narrow.
 
@@ -71,16 +71,17 @@ Some have changes that adding them again would lose:
 
 ## The main window
 
-- **The left sidebar** is made of `SidebarSection`s of `SidebarRow`s, each with an icon, a label, a count and whether it's selected.
+- **The title bar** becomes part of the main area when both sidebars are hidden, taking its background and losing its line. Its buttons stay.
+- **The left sidebar** is made of `SidebarSection`s of `SidebarRow`s.
 - **A list in the main area** is a `SelectList`. The arrow keys, Home and End move the selection, and when the selected item goes, the one that takes its place is selected. A control in an item is for the mouse only, so anything it does has to be a command too.
 - **The right sidebar's panels** are listed in `config/right-panels.ts`, which gives each a tab, a command, a shortcut and a menu item. What each shows is in `windows/main/RightSidebar.tsx`. Pressing a panel's shortcut shows it, and pressing it again hides the sidebar.
-- **Right-click menus are native.** `showContextMenu` from `@/lib/menu` makes one from commands, so the same ones are in the palette. Right-clicking an item selects it first. Agents can't close a native menu, so they mustn't open one.
+- **Right-click menus are native.** `showContextMenu` from `@/lib/menu` makes one from commands, so the same ones are in the palette. Right-clicking an item selects it first.
 
 ## Telling the user something
 
 - **`toast`** from `@/lib/toast` shows a message in the corner. It works anywhere, not only in components.
 - **`toastError(summary, caught)`** is for something that failed. It says why, and puts the rest in the log.
-- **Rust can show one** by sending a `ShowToast` event, for something that happened by itself. A command that fails should return its error, and leave it to the caller to say so.
+- **Rust can show one** in the main window by sending a `ShowToast` event, for something that happened by itself. A command that fails should return its error, and leave it to the caller to say so.
 - **An alert dialog** is for what can't be undone. It has to be answered. Name its button after what it does, not "OK".
 
 ## Things to know

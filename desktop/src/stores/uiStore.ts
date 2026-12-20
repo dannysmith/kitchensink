@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
-import type { RightPanelId } from '@/config/right-panels'
+import { RIGHT_PANELS, type RightPanelId } from '@/config/right-panels'
+import { SETTINGS_PANES, type SettingsPaneId } from '@/config/settings-panes'
 
 export type Side = 'left' | 'right'
 
@@ -14,7 +15,7 @@ interface UiState {
   /** Which of the right sidebar's panels is showing, or would be if it were open */
   rightPanel: RightPanelId
   /** The settings dialog's pane, which it opens at */
-  settingsPane: string
+  settingsPane: SettingsPaneId
 }
 
 interface UiActions {
@@ -22,7 +23,7 @@ interface UiActions {
   toggleSidebar: (side: Side) => void
   /** Opens a dialog in place of any other, or with `null`, closes it */
   showDialog: (dialog: Dialog | null) => void
-  showSettings: (pane?: string) => void
+  showSettings: (pane?: SettingsPaneId) => void
   showRightPanel: (panel: RightPanelId) => void
   /** Shows a panel, or if it's already showing, hides the sidebar */
   toggleRightPanel: (panel: RightPanelId) => void
@@ -32,8 +33,8 @@ interface UiActions {
 export const useUiStore = create<UiState & UiActions>((set, get) => ({
   sidebars: { left: true, right: true },
   dialog: null,
-  rightPanel: 'dish',
-  settingsPane: 'general',
+  rightPanel: RIGHT_PANELS[0].id,
+  settingsPane: SETTINGS_PANES[0].id,
 
   showSidebar(side, show) {
     set(state => ({ sidebars: { ...state.sidebars, [side]: show } }))

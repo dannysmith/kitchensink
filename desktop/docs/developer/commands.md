@@ -1,6 +1,6 @@
 # Commands
 
-Everything the user can do is a command, defined once. The palette, the keyboard shortcuts, the native menu, buttons and agents all work from the same list, so they can't disagree.
+Everything the user can do in the main window is a command, defined once. The palette, the keyboard shortcuts, the native menu, buttons and agents all work from the same list, so they can't disagree. The quick pane is too small to need any, and asks the main window to run one of its own with `runCommandIn`.
 
 ```ts
 'toggle-left-sidebar': {
@@ -38,7 +38,7 @@ Either way:
 - **Return the promise if there is one.** If it fails, the user is told and the reason is logged, so a command doesn't need to handle its own errors.
 - **Add its id to `src/config/menu.ts`** if it belongs in the menu, and to `src/config/title-bar.ts` if it should have a button in the title bar. Only those from `useAppCommands` can go there, which TypeScript checks.
 
-It's then in the palette, the list of shortcuts and `bun run app run-command --list` without doing anything else.
+It's then in the palette, the list of shortcuts and `bun run app run-command --list` without doing anything else. Give it `inPalette: false` to keep it out of the palette, as the palette's own command and Quit are.
 
 ## Shortcuts
 
@@ -50,7 +50,7 @@ TanStack Hotkeys matches them and knows how to write them on each platform. `Mod
 
 ## Buttons
 
-`<CommandButton id="toggle-left-sidebar" />` is a button for a command that has an icon, with its label and shortcut in a tooltip. Clicking one leaves focus where it was, so the user can go on typing.
+`<CommandButton command={command} />` is a button for a command that has an icon, with its label and shortcut in a tooltip. Clicking one leaves focus where it was, so the user can go on typing.
 
 ## The menus
 
@@ -58,10 +58,9 @@ TanStack Hotkeys matches them and knows how to write them on each platform. `Mod
 
 On macOS and Linux it's a native menu. `src/lib/menu.ts` builds it once, and then changes only the items whose commands did. On Windows there's nowhere to show one, so it's a menu in the title bar.
 
-- **A click ticks or unticks an item by itself,** whatever the command then does. `menu.ts` puts it right afterwards.
 - **Never give a native menu item an id.** Tauri has one click handler for each id, so when a right-click menu with the same command in it closed, the menu bar's item would stop working.
 - **When the window has crashed its commands are gone,** so their items are grey.
 
 ## Dev commands
 
-`src/lib/debug.ts` has commands that break the app on purpose, and ones that show it as it looks on another platform. They're under Developer. A window's `dev.ts` adds them, so they aren't in a release build, and they still work when the window has crashed.
+`src/lib/debug.ts` has commands that break the app on purpose, ones that show it as it looks on another platform, and Fill the Sink, which puts in the same five dishes as `bun run app seed`. They're under Developer. The main window's `dev.ts` adds them, so they aren't in a release build, and they still work when the window has crashed.

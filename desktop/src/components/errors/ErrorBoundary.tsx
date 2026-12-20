@@ -17,7 +17,7 @@ export function ErrorBoundary({ children }: { children: ReactNode }) {
   )
 }
 
-/** Or a query that failed would throw the same error again, without asking Rust. */
+/** Has Try again read failed queries again. Otherwise they'd throw the same error without asking Rust. */
 function forgetFailedQueries() {
   void queryClient.resetQueries({
     predicate: query => query.state.status === 'error',

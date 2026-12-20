@@ -41,6 +41,10 @@ export type CommandDefinitions = Record<string, CommandDefinition>
 
 export type Command = CommandDefinition & { id: string }
 
+/** Commands from their definitions, each with its id. */
+export const toCommands = (definitions: CommandDefinitions): Command[] =>
+  Object.entries(definitions).map(([id, definition]) => ({ id, ...definition }))
+
 /** Does what the command does, if it can be done now. */
 export async function runCommand(command: Command) {
   if (command.enabled === false) return

@@ -12,14 +12,18 @@ import {
   runCommand,
 } from '@/lib/commands'
 
-interface DialogProps {
+interface CommandPaletteProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   commands: Command[]
 }
 
 /** Finds a command by typing, and runs it. It has every one that can be run now. */
-export function CommandPalette({ open, onOpenChange, commands }: DialogProps) {
+export function CommandPalette({
+  open,
+  onOpenChange,
+  commands,
+}: CommandPaletteProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Held by its top, so it doesn't move as the list gets shorter */}
@@ -36,7 +40,7 @@ export function CommandPalette({ open, onOpenChange, commands }: DialogProps) {
 
 type Group = ReturnType<typeof groupCommands>[number]
 
-/** Apart from the dialog, which unmounts it on closing, so each search starts empty. */
+/** The field and the list. The dialog unmounts them as it closes, so each search starts empty. */
 function Search({
   commands,
   onDone,

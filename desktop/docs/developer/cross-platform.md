@@ -20,7 +20,7 @@ The app is developed on a Mac, and has to behave like a native app on Windows an
 
 In a dev build, the palette has **Look Like Windows** and **Look Like Linux** under Developer. They change the title bar, the menu in it, how shortcuts are written, and the window's frame. It lasts until **Look Like macOS**, even if the app restarts.
 
-It's still WebKit drawing it, and the menu bar is still the Mac's. Windows and Linux are only really tested by CI, which builds both and starts the Windows one.
+It's still WebKit drawing it, and the menu bar is still the Mac's. Only CI runs the real thing: it builds for Windows and Linux, and starts the Windows build.
 
 ## macOS's material
 
@@ -37,6 +37,8 @@ The window is see-through on a Mac, with a material behind it. The title bar is 
 3. It tells Rust to quit. If something failed, the app stays open and says why, with a button to quit anyway.
 
 If the page doesn't answer in five seconds, the app quits without it.
+
+**Only the main window is asked.** `beforeQuit` does nothing in any other window, so work that could be lost has to be saved from the main one.
 
 Register anything that could be lost, and take it off when it's done or its component goes. `useDraft` is the one to copy.
 
@@ -56,7 +58,6 @@ Register anything that could be lost, and take it off when it's done or its comp
 
 ## Things to know
 
-- **In shortcuts, write `Mod`.** It's ⌘ on a Mac and Ctrl elsewhere. A native menu on Windows fails altogether if an item's shortcut has any key in it but Ctrl, Alt and Shift.
-- **Starting the app again brings the first copy forward.** The plugin that does it has to be the first one registered.
+- **In shortcuts, write `Mod`.** A native menu on Windows fails altogether if an item's shortcut has any key in it but Ctrl, Alt and Shift.
+- **Starting the app again brings the first copy forward.** The plugin that does it has to be the first one registered, so a second copy stops before it's done anything.
 - **A window's size is kept in points, not pixels.** `window_state.rs` says why, and why we don't use Tauri's plugin.
-- **Chrome proves nothing about macOS or Linux.** Neither uses it.

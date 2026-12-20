@@ -8,11 +8,25 @@ import { connectMenu } from '@/lib/menu'
 import { useCommandStore } from '@/stores/commandStore'
 
 /**
- * Adds the app's commands, and makes the shortcuts and the native menu from all there are.
- * It shows nothing, and is a component so that a change to a command renders only this.
+ * The app's commands, and the shortcuts and native menu made from every command there
+ * is. It shows nothing. It's a component so that a change to a command renders only this.
  */
 export function Commands() {
+  return (
+    <>
+      <AppCommands />
+      <ShortcutsAndMenu />
+    </>
+  )
+}
+
+/** Apart from what reads the commands, or adding them would render it again, for ever. */
+function AppCommands() {
   useCommands(useAppCommands())
+  return null
+}
+
+function ShortcutsAndMenu() {
   const commands = useCommandStore(state => state.commands)
 
   useHotkeys(

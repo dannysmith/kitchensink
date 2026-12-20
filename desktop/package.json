@@ -21,6 +21,7 @@
     "bindings": "cd src-tauri && cargo test bindings::tests::export -- --exact --ignored",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:app": "bun test ./scripts/app/app.smoke.ts",
     "rust:fmt": "cd src-tauri && cargo fmt",
     "rust:fmt:check": "cd src-tauri && cargo fmt --check",
     "rust:clippy": "cd src-tauri && cargo clippy --all-targets -- -D warnings",

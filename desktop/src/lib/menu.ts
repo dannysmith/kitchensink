@@ -17,6 +17,7 @@ import {
   type CommandDefinitions,
   runCommand,
   runCommandById,
+  toCommands,
 } from './commands'
 import { logCaught } from './log-uncaught'
 
@@ -157,12 +158,10 @@ export async function showContextMenu(definitions: CommandDefinitions) {
   // the menu has closed
   void contextMenu?.close()
 
-  const commands = Object.entries(definitions).map(([id, definition]) => ({
-    id,
-    ...definition,
-  }))
   const items = await Promise.all(
-    commands.map(command => newItem(command, () => void runCommand(command)))
+    toCommands(definitions).map(command =>
+      newItem(command, () => void runCommand(command))
+    )
   )
   contextMenu = await Menu.new({ items })
   await contextMenu.popup()

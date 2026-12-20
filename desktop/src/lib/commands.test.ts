@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 
 import { useCommandStore } from '@/stores/commandStore'
 
-import { events, mockCommands } from './bindings'
+import { events } from './bindings'
 
 import {
   type Command,
@@ -55,7 +55,6 @@ it("doesn't run a command that can't be run now", async () => {
 
 it('runs a command that another window asks for', async () => {
   const run = vi.fn()
-  mockCommands()
   await connectCommandRequests()
   useCommandStore
     .getState()

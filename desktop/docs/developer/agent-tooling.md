@@ -34,9 +34,7 @@ The dev window is usually behind others, and WebKit does less for a window nobod
 ## Things to know
 
 - **`eval` can't change a store by importing it.** Once Vite has hot-reloaded a file, importing it again gets a second copy, and the window goes on using the first. Add an action to the window's `dev.ts`, or use one that's there.
-- **`seed` puts the dishes in the same state every time,** with none selected. Use it before a picture.
-- **Never right-click a dish,** or anything else with a native menu. It opens over the app, and only a person can close it.
-- **The quick pane** is another window. `quick-pane show` opens it over whatever Danny's doing, and `quick-pane hide` closes it. Everything that acts on a window takes `--window=quick-pane`.
+- **The quick pane** is another window. `quick-pane show` opens it over whatever you're doing, and `quick-pane hide` closes it. Everything that acts on a window takes `--window=quick-pane`.
 - **`run-command debug-look-like-windows`** shows the window as it is on Windows, and there's one for `linux`. It lasts until `debug-look-like-mac`.
 - **`theme` changes the setting,** as the user would. `shot` only changes the window, and puts it back.
 
@@ -44,7 +42,7 @@ The dev window is usually behind others, and WebKit does less for a window nobod
 
 - **Native UI** can't be seen or clicked: menus, file pickers, the traffic lights, and whatever shows through the window. Pictures are of the page only.
 - **Events it sends aren't trusted ones,** so keys pressed with `key` don't reach the native menu.
-- **Pictures only work on macOS.** The rest should work anywhere.
+- **Pictures only work on macOS.**
 
 ## Ports
 

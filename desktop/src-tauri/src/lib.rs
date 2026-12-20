@@ -55,7 +55,7 @@ pub fn run() {
 
             let settings = SettingsFile::open(app.path().app_config_dir()?.join("settings.json"));
             // Another app having the quick pane's shortcut shouldn't stop this one starting
-            if let Err(error) = settings::apply(app.handle(), &settings.get().settings) {
+            if let Err(error) = settings::apply(app.handle(), &settings.get().settings, None) {
                 log::warn!("{}", error.message);
             }
             app.manage(settings);

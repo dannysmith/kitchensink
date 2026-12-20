@@ -12,21 +12,20 @@ export const commands = {
 	/** Shows the folder the logs are in, in Finder or its equivalent */
 	openLogFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_log_folder", undefined, options),
 	/** Shows the main window for the first time, once the page has something in it */
-	showWindow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("show_window", undefined, options),
+	showMainWindow: (options?: InvokeOptions) => __TAURI_INVOKE<null>("show_main_window", undefined, options),
 	/** Quits, once the page has finished what it's doing */
 	quit: (options?: InvokeOptions) => __TAURI_INVOKE<void>("quit", undefined, options),
 	/** The page's answer to `QuitRequested`: whether to quit. Without one, it quits now */
 	answerQuit: (quit: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("answer_quit", { quit }, options),
-	/** Shows the quick pane, or hides it if it's showing */
-	toggleQuickPane: (options?: InvokeOptions) => __TAURI_INVOKE<void>("toggle_quick_pane", undefined, options),
+	showQuickPane: (options?: InvokeOptions) => __TAURI_INVOKE<void>("show_quick_pane", undefined, options),
 	hideQuickPane: (options?: InvokeOptions) => __TAURI_INVOKE<void>("hide_quick_pane", undefined, options),
-	/** The quick pane's shortcut when the settings don't give one */
+	/** The shortcut when the settings don't give one */
 	defaultQuickPaneShortcut: (options?: InvokeOptions) => __TAURI_INVOKE<string>("default_quick_pane_shortcut", undefined, options),
 	/**
 	 * Brings another window forward and asks it to run one of its commands. For the main
 	 * window it's whatever's in `useAppCommands`
 	 */
-	runCommandIn: (window: string, command: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("run_command_in", { window, command }, options),
+	runCommandIn: (target: string, command: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("run_command_in", { target, command }, options),
 	listDishes: (options?: InvokeOptions) => __TAURI_INVOKE<Dish[]>("list_dishes", undefined, options),
 	addDish: (text: string, options?: InvokeOptions) => __TAURI_INVOKE<Dish>("add_dish", { text }, options),
 	setDishDone: (id: string, done: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dish_done", { id, done }, options),
@@ -103,8 +102,9 @@ export const defaultSettings = {"examples":{"cupboard":null,"days":["saturday","
 
 /* Types */
 /**
- *  Reaches the front end as it is, so the message is one the user can read. A
- *  command returns `Result<_, AppError>`, and `?` turns the errors below into one.
+ *  Reaches the front end as it is, and its message may be shown to the user. A command
+ *  returns `Result<_, AppError>`, and `?` turns the errors below into one, with the
+ *  error's own message. Where that wouldn't mean much to the user, write one that does.
  */
 export type AppError = {
 	kind: ErrorKind,
@@ -134,8 +134,10 @@ export type DishesChanged = null;
 export type ErrorKind = 
 /**  Something outside the app couldn't be opened */
 "couldNotOpen" | 
-/**  Something couldn't be written to disk */
-"couldNotSave" | 
+/**  A file or folder couldn't be read or written */
+"files" | 
+/**  What was asked for can't be done, such as adding a dish with no text */
+"invalid" | 
 /**  Nothing the user did, and nothing they can put right */
 "unexpected";
 
@@ -243,13 +245,13 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 export type MockCommandHandlers = {
     getAppVersion: () => string | Promise<string>,
     openLogFolder: () => null | Promise<null>,
-    showWindow: () => null | Promise<null>,
+    showMainWindow: () => null | Promise<null>,
     quit: () => void | Promise<void>,
     answerQuit: (args: { quit: boolean }) => void | Promise<void>,
-    toggleQuickPane: () => void | Promise<void>,
+    showQuickPane: () => void | Promise<void>,
     hideQuickPane: () => void | Promise<void>,
     defaultQuickPaneShortcut: () => string | Promise<string>,
-    runCommandIn: (args: { window: string; command: string }) => null | Promise<null>,
+    runCommandIn: (args: { target: string; command: string }) => null | Promise<null>,
     listDishes: () => Dish[] | Promise<Dish[]>,
     addDish: (args: { text: string }) => Dish | Promise<Dish>,
     setDishDone: (args: { id: string; done: boolean }) => null | Promise<null>,
@@ -348,10 +350,10 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
         switch (cmd) {
             case "get_app_version": calls.push({ command: "getAppVersion", args }); return mockCommandHandler(mockHandlers.getAppVersion, "get_app_version", args);
             case "open_log_folder": calls.push({ command: "openLogFolder", args }); return mockCommandHandler(mockHandlers.openLogFolder, "open_log_folder", args);
-            case "show_window": calls.push({ command: "showWindow", args }); return mockCommandHandler(mockHandlers.showWindow, "show_window", args);
+            case "show_main_window": calls.push({ command: "showMainWindow", args }); return mockCommandHandler(mockHandlers.showMainWindow, "show_main_window", args);
             case "quit": calls.push({ command: "quit", args }); return mockCommandHandler(mockHandlers.quit, "quit", args);
             case "answer_quit": calls.push({ command: "answerQuit", args }); return mockCommandHandler(mockHandlers.answerQuit, "answer_quit", args);
-            case "toggle_quick_pane": calls.push({ command: "toggleQuickPane", args }); return mockCommandHandler(mockHandlers.toggleQuickPane, "toggle_quick_pane", args);
+            case "show_quick_pane": calls.push({ command: "showQuickPane", args }); return mockCommandHandler(mockHandlers.showQuickPane, "show_quick_pane", args);
             case "hide_quick_pane": calls.push({ command: "hideQuickPane", args }); return mockCommandHandler(mockHandlers.hideQuickPane, "hide_quick_pane", args);
             case "default_quick_pane_shortcut": calls.push({ command: "defaultQuickPaneShortcut", args }); return mockCommandHandler(mockHandlers.defaultQuickPaneShortcut, "default_quick_pane_shortcut", args);
             case "run_command_in": calls.push({ command: "runCommandIn", args }); return mockCommandHandler(mockHandlers.runCommandIn, "run_command_in", args);

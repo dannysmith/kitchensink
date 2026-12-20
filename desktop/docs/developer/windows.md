@@ -1,6 +1,6 @@
 # Windows
 
-The app has two windows, and each is a page of its own with its own React tree.
+Each window is a page of its own, with its own React tree.
 
 | Window         | Page              | Made by                  | What it's for                                   |
 | -------------- | ----------------- | ------------------------ | ----------------------------------------------- |
@@ -19,6 +19,8 @@ The app has two windows, and each is a page of its own with its own React tree.
 
 The theme isn't on the list, because Rust sets it on every window itself.
 
+The main window is made hidden, and its entry point shows it once there's something in it. If that hasn't happened after five seconds, Rust shows it anyway.
+
 In dev, each window's `dev.ts` gives agents a way in. `bun run app` acts on the main window, and `--window=quick-pane` on the other.
 
 ## Adding one
@@ -33,20 +35,22 @@ In dev, each window's `dev.ts` gives agents a way in. `bun run app` acts on the 
 **They share nothing.** Each has its own stores, its own cache and its own copy of the settings. Never try to reach into another window's store.
 
 - **Shared data is held by Rust,** which sends an event to every window when it changes. Each window reads it again. A dish added in the quick pane shows in the main window this way, and the settings work the same.
-- **To do something that belongs to another window,** ask it to run one of its commands, by id, with `commands.runCommandIn('main', 'quick-pane-settings')`. Rust brings the window forward, and sends it a `RunCommand` event. The quick pane's settings button does this.
+- **To do something that belongs to another window,** ask it to run one of its commands, by id, with `commands.runCommandIn('main', 'quick-pane-settings')`. Rust sends it a `RunCommand` event, and brings the main window forward first. The quick pane's settings button does this.
 
 ## The quick pane
 
 A field over whatever the user's doing. Enter drops the line in and closes it. Escape or clicking anywhere else closes it, and what's typed stays for next time.
 
-- **Its shortcut works in any app.** It's ⌥⌘K, or ⌥⇧⌘K in a dev build, so a dev build can run next to the installed app. Settings can turn it off or record another. A shortcut another app has registered isn't saved, and the user's told why. One that belongs to macOS itself, such as ⌘Space for Spotlight, is saved without complaint, because macOS doesn't say. If another app has the default as the app starts, it still starts, without the shortcut.
-- **It's made as the app starts,** hidden, and shown and hidden after that.
+- **Its shortcut works in any app.** It's ⌥⌘K, or ⌥⇧⌘K in a dev build, so a dev build can run next to the installed app. Settings can turn it off or record another.
+- **A shortcut that's taken** by another app isn't saved, and the user's told why. One that belongs to macOS itself, such as ⌘Space for Spotlight, is saved without complaint, because macOS doesn't say. If another app has the default as the app starts, it still starts, without the shortcut.
+- **It's made as the app starts,** hidden, and shown and hidden after that, which is quicker than making it each time it's wanted.
 - **It opens near the top of the display the mouse is on.**
 - **It has no menu of its own.** On a Mac the menu bar is still the main window's.
+- **It shows its own failures.** Only the main window has toasts, and one in the corner of the pane would be off its edge.
 
 ### On macOS
 
-It's a panel, from `tauri-nspanel`, and not a window. `quick_pane.rs` lists what Taskdn learned about one the hard way. Most of it is about opening over an app that's full screen without switching spaces, and about calls that crash on a panel. Read that before changing anything about it.
+It's a panel, from `tauri-nspanel`, and not a window. `quick_pane.rs` lists what a panel needs, and what crashes one. Most of it is about opening over an app that's full screen without switching spaces, and about calls that crash on a panel. Read that before changing anything about it.
 
 Its window is a little bigger than the card, which draws its own shadow. A panel can't have the material macOS puts behind the main window.
 
@@ -57,4 +61,3 @@ It's a window that stays on top. It can't open over an app that's full screen. G
 ## Things to know
 
 - **Changing the quick pane's frame or style crashes the app.** The dev command that makes the window look like another platform's only ever touches the main window.
-- **Agents can show the quick pane** with `bun run app quick-pane show`. It opens over whatever Danny's doing, so hide it again straight away.

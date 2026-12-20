@@ -1,14 +1,13 @@
 //! Commands about the app itself.
 
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
-
 use tauri_specta::Event;
 
 use crate::{
-    error::AppError,
+    error::{AppError, ErrorKind},
     events::RunCommand,
-    main_window, quick_pane,
+    main_window,
     quit::{self, AskedBy},
 };
 
@@ -29,8 +28,11 @@ pub fn open_log_folder(app: AppHandle) -> Result<(), AppError> {
 
 /// Shows the main window for the first time, once the page has something in it
 #[tauri::command]
-pub fn show_window(window: WebviewWindow) -> Result<(), AppError> {
-    Ok(main_window::show_first_time(&window)?)
+pub fn show_main_window(app: AppHandle) -> Result<(), AppError> {
+    if let Some(window) = app.get_webview_window(main_window::LABEL) {
+        main_window::show_first_time(&window)?;
+    }
+    Ok(())
 }
 
 /// Quits, once the page has finished what it's doing
@@ -45,30 +47,19 @@ pub fn answer_quit(app: AppHandle, quit: bool) {
     quit::answer(&app, quit);
 }
 
-/// Shows the quick pane, or hides it if it's showing
-#[tauri::command]
-pub fn toggle_quick_pane(app: AppHandle) {
-    quick_pane::toggle(&app);
-}
-
-#[tauri::command]
-pub fn hide_quick_pane(app: AppHandle) {
-    quick_pane::hide(&app);
-}
-
-/// The quick pane's shortcut when the settings don't give one
-#[tauri::command]
-pub fn default_quick_pane_shortcut() -> &'static str {
-    quick_pane::DEFAULT_SHORTCUT
-}
-
 /// Brings another window forward and asks it to run one of its commands. For the main
 /// window it's whatever's in `useAppCommands`
 #[tauri::command]
-pub fn run_command_in(app: AppHandle, window: &str, command: String) -> Result<(), AppError> {
-    if window == main_window::LABEL {
+pub fn run_command_in(app: AppHandle, target: &str, command: String) -> Result<(), AppError> {
+    if app.get_webview_window(target).is_none() {
+        return Err(AppError {
+            kind: ErrorKind::Unexpected,
+            message: format!("There's no window called {target}"),
+        });
+    }
+    if target == main_window::LABEL {
         main_window::bring_back(&app);
     }
-    RunCommand(command).emit_to(&app, window)?;
+    RunCommand(command).emit_to(&app, target)?;
     Ok(())
 }

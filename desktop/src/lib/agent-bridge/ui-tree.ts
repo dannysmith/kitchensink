@@ -1,7 +1,7 @@
 /**
- * A compact text outline of the visible UI for agents: landmarks, dialogs,
- * headings, controls and short text, each control tagged with a numbered ref
- * that `click` and `fill` accept. Far cheaper to read than a screenshot.
+ * An outline of what's showing, for agents: landmarks, dialogs, headings, controls and
+ * short text. Each control has a number that `click` and `fill` take. It's much cheaper
+ * to read than a picture.
  */
 
 /** Elements shown as a group, with their contents indented beneath them. */
@@ -171,7 +171,7 @@ function statesOf(el: Element): string[] {
   return states
 }
 
-/** Own text (not from children), for plain text such as empty-state messages. */
+/** Text in the element itself and not its children, such as an empty list's message. */
 function ownText(el: Element): string {
   let text = ''
   for (const node of el.childNodes) {
@@ -188,6 +188,7 @@ export interface UiTreeOptions {
 }
 
 function defaultIsVisible(el: Element): boolean {
+  // Every WebKit the app runs in has it, but jsdom, which the tests run in, doesn't
   return typeof el.checkVisibility === 'function'
     ? el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
     : true
@@ -254,9 +255,8 @@ export function buildUiTree(
 }
 
 /**
- * Finds the visible interactive element whose label matches `text`, preferring
- * an exact (case-insensitive) match over a partial one. Applies the same
- * visibility rules as `buildUiTree`.
+ * Finds the visible control whose label is `text`, or failing that, has `text` in it.
+ * Case doesn't matter. Visible means what it does in `buildUiTree`.
  */
 export function findByText(
   root: Element,

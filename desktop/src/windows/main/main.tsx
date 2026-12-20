@@ -6,5 +6,5 @@ import { Layout } from './Layout'
 
 void connectQuit()
 // It's hidden until then, so nothing half-drawn is ever seen
-void renderWindow(<Layout />, () => void commands.showWindow())
+void renderWindow(<Layout />, () => void commands.showMainWindow())
 if (import.meta.env.DEV) void import('./dev')

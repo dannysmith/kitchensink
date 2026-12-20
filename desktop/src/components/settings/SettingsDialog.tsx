@@ -1,7 +1,19 @@
+import type { ComponentType } from 'react'
+
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { SETTINGS_PANES } from '@/config/settings-panes'
+import { SETTINGS_PANES, type SettingsPaneId } from '@/config/settings-panes'
 import { useUiStore } from '@/stores/uiStore'
+
+import { AdvancedPane } from './AdvancedPane'
+import { GeneralPane } from './GeneralPane'
+import { QuickPanePane } from './QuickPanePane'
+
+const PANES: Record<SettingsPaneId, ComponentType> = {
+  general: GeneralPane,
+  'quick-pane': QuickPanePane,
+  advanced: AdvancedPane,
+}
 
 interface SettingsDialogProps {
   open: boolean
@@ -19,8 +31,8 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
         <Tabs
           orientation="vertical"
           value={pane}
-          onValueChange={(settingsPane: string) =>
-            useUiStore.setState({ settingsPane })
+          onValueChange={(pane: SettingsPaneId) =>
+            useUiStore.getState().showSettings(pane)
           }
           className="min-h-0 gap-0"
         >
@@ -35,16 +47,19 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
               ))}
             </TabsList>
           </div>
-          {SETTINGS_PANES.map(({ id, label, Component }) => (
-            <TabsContent
-              key={id}
-              value={id}
-              className="min-w-0 space-y-6 overflow-y-auto p-6"
-            >
-              <h2 className="text-base leading-none font-medium">{label}</h2>
-              <Component />
-            </TabsContent>
-          ))}
+          {SETTINGS_PANES.map(({ id, label }) => {
+            const Pane = PANES[id]
+            return (
+              <TabsContent
+                key={id}
+                value={id}
+                className="min-w-0 space-y-6 overflow-y-auto p-6"
+              >
+                <h2 className="text-base leading-none font-medium">{label}</h2>
+                <Pane />
+              </TabsContent>
+            )
+          })}
         </Tabs>
       </DialogContent>
     </Dialog>

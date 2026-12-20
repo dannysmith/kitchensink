@@ -42,7 +42,7 @@ impl Sink {
     pub fn add(&self, text: &str) -> Result<Dish, AppError> {
         let text = text.trim();
         if text.is_empty() {
-            return Err(unexpected("A dish needs some text"));
+            return Err(invalid("A dish needs some text"));
         }
         let mut contents = self.0.lock().unwrap();
         contents.count += 1;
@@ -99,15 +99,15 @@ fn now() -> u32 {
         .unwrap_or(u32::MAX)
 }
 
-fn unexpected(message: &str) -> AppError {
+fn invalid(message: &str) -> AppError {
     AppError {
-        kind: ErrorKind::Unexpected,
+        kind: ErrorKind::Invalid,
         message: message.into(),
     }
 }
 
 fn gone() -> AppError {
-    unexpected("That dish isn't in the sink any more")
+    invalid("That dish isn't in the sink any more")
 }
 
 #[cfg(test)]

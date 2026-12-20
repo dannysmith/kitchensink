@@ -11,9 +11,19 @@ import { DEFAULT_SETTINGS } from '@/lib/default-settings'
 import { logCaught } from '@/lib/log-uncaught'
 import { toastError } from '@/lib/toast'
 
+/** The settings that hold a group of others */
+type Group = {
+  [Key in keyof Settings]: Settings[Key] extends object ? Key : never
+}[keyof Settings]
+
 interface SettingsActions {
   /** Changes some settings, at once, and then saves them. */
   change: (changes: Partial<Settings>) => Promise<void>
+  /** Changes some of the settings in a group, such as `quickPane`. */
+  changeGroup: <G extends Group>(
+    group: G,
+    changes: Partial<Settings[G]>
+  ) => Promise<void>
 }
 
 /** This window's copy of the settings, which Rust holds and keeps in a file. */
@@ -27,6 +37,9 @@ export const useSettingsStore = create<LoadedSettings & SettingsActions>(
       set({ settings })
       saving = saving.then(() => save(settings))
       return saving
+    },
+    changeGroup(group, changes) {
+      return get().change({ [group]: { ...get().settings[group], ...changes } })
     },
   })
 )

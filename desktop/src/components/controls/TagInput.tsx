@@ -16,8 +16,6 @@ interface TagInputProps {
   onValueChange: (tags: string[]) => void
   /** Offered while typing. Any other tag can still be typed */
   suggestions?: string[]
-  placeholder?: string
-  disabled?: boolean
 }
 
 /**
@@ -28,8 +26,6 @@ export function TagInput({
   value,
   onValueChange,
   suggestions = [],
-  placeholder,
-  disabled = false,
 }: TagInputProps) {
   const [typed, setTyped] = useState('')
   const anchor = useComboboxAnchor()
@@ -60,16 +56,12 @@ export function TagInput({
       onItemHighlighted={item => {
         highlighted.current = item
       }}
-      disabled={disabled}
     >
       <ComboboxChips ref={anchor}>
         {value.map(tag => (
           <ComboboxChip key={tag}>{tag}</ComboboxChip>
         ))}
-        <ComboboxChipsInput
-          placeholder={value.length ? undefined : placeholder}
-          onKeyDown={addTyped}
-        />
+        <ComboboxChipsInput onKeyDown={addTyped} />
       </ComboboxChips>
       {/* Nothing to suggest is no reason to show an empty box */}
       <ComboboxContent anchor={anchor} className="data-empty:hidden">

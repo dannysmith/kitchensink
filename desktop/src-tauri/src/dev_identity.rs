@@ -6,6 +6,8 @@ use std::{env, process};
 
 use tauri::{App, Manager};
 
+use crate::main_window;
+
 /// Stops a debug build that would run as the installed app, before it touches any
 /// data. Plain `tauri dev` and `tauri build --debug` both make one.
 pub fn exit_unless_dev(identifier: &str) {
@@ -30,7 +32,7 @@ fn is_dev(identifier: &str) -> bool {
 /// Says in the window's title that this is a dev build, and which branch it's on.
 pub fn set_title(app: &App) -> tauri::Result<()> {
     let title = env::var("KITCHENSINK_DEV_TITLE").unwrap_or_else(|_| "Kitchen Sink (Dev)".into());
-    match app.get_webview_window("main") {
+    match app.get_webview_window(main_window::LABEL) {
         Some(window) => window.set_title(&title),
         None => Ok(()),
     }

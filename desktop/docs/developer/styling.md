@@ -19,7 +19,7 @@ Components never hold a colour, and never mention dark mode. They use a token, a
 
 **Two colours make most of the others.** The greys are `--foreground` mixed into `--background`, by the strengths in `tokens.css`. So a theme that sets only those two gets borders, fills and secondary text that suit them. Dark mode and the system's "increase contrast" setting turn the strengths up.
 
-**Loading themes isn't built, but nothing would have to move.** A theme is some of the tokens set again, as inline styles on `<html>`. The token names would then be public, and renaming one would break people's themes.
+**A theme is some of the tokens set again,** as inline styles on `<html>`, so themes can be added without moving anything. Once they are, the token names are public, and renaming one breaks people's themes.
 
 To add a token:
 

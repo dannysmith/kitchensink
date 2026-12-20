@@ -47,7 +47,7 @@ export function Layout() {
       >
         <ResizablePanel
           id="left-sidebar"
-          defaultSize="20"
+          defaultSize="240px"
           minSize="200px"
           maxSize="35"
           {...left.panel}
@@ -65,7 +65,7 @@ export function Layout() {
         <ResizableHandle {...right.handle} />
         <ResizablePanel
           id="right-sidebar"
-          defaultSize="25"
+          defaultSize="300px"
           minSize="200px"
           maxSize="40"
           {...right.panel}

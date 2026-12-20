@@ -37,11 +37,10 @@ export function WindowsMenu() {
         {WINDOWS_MENU.map(ids => (
           <Fragment key={ids[0]}>
             <DropdownMenuGroup>
-              {commands
-                .filter(command => ids.some(id => id === command.id))
-                .map(command => (
-                  <CommandItem key={command.id} command={command} />
-                ))}
+              {ids.flatMap(id => {
+                const command = commands.find(command => command.id === id)
+                return command ? <CommandItem key={id} command={command} /> : []
+              })}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
           </Fragment>

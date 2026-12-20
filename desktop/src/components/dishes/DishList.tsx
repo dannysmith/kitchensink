@@ -27,8 +27,9 @@ export function DishList() {
   useCommands(selected ? dishCommands(selected) : NO_COMMANDS)
 
   if (!dishes) return null
-  const matches = DISH_FILTERS.find(({ id }) => id === filter)?.matches
-  const showing = dishes.filter(dish => matches?.(dish))
+  const showing = dishes.filter(dish =>
+    DISH_FILTERS.some(({ id, matches }) => id === filter && matches(dish))
+  )
   if (!showing.length) return <NoDishes none={!dishes.length} />
 
   return (

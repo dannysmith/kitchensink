@@ -36,10 +36,8 @@ const DAYS: { value: Day; label: string }[] = [
 export function ExampleSettings() {
   const examples = useSettingsStore(state => state.settings.examples)
 
-  const change = (changes: Partial<Examples>) => {
-    const { settings, change } = useSettingsStore.getState()
-    return change({ examples: { ...settings.examples, ...changes } })
-  }
+  const change = (changes: Partial<Examples>) =>
+    useSettingsStore.getState().changeGroup('examples', changes)
 
   return (
     <SettingGroup title="Examples">

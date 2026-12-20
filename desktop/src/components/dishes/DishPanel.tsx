@@ -1,6 +1,8 @@
 import { CommandButton } from '@/components/commands/CommandButton'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { useSelectedDish } from '@/hooks/useSelectedDish'
+import { toCommands } from '@/lib/commands'
+import { dishCommands } from '@/lib/dishes'
 
 const dateFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -37,9 +39,9 @@ export function DishPanel() {
         ))}
       </dl>
       <div className="-ml-2 flex">
-        <CommandButton id="dish-done" />
-        <CommandButton id="dish-copy" />
-        <CommandButton id="dish-delete" />
+        {toCommands(dishCommands(dish)).map(command => (
+          <CommandButton key={command.id} command={command} />
+        ))}
       </div>
     </div>
   )

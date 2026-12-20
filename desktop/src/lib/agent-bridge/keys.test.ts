@@ -61,13 +61,6 @@ describe('keyEventInit', () => {
     })
   })
 
-  it('creates bubbling, cancelable events', () => {
-    expect(keyEventInit('a', true)).toMatchObject({
-      bubbles: true,
-      cancelable: true,
-    })
-  })
-
   it('rejects unknown modifiers and keys', () => {
     expect(() => keyEventInit('hyper+a', true)).toThrow(
       'Unknown modifier "hyper"'

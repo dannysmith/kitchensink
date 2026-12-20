@@ -37,7 +37,7 @@ export const debugCommands = {
       await commands.debugSeedDishes()
     },
   },
-  'debug-crash-panel': {
+  'debug-crash-main': {
     label: 'Crash the Main Area',
     group: 'Developer',
     run: send('debug:crash-main'),

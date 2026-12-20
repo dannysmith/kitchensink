@@ -9,13 +9,14 @@ type Handlers = Parameters<typeof mockCommands>[0]
  * commands, such as to make one fail.
  */
 export async function fakeSink(texts: string[], instead: Handlers = {}) {
-  let dishes: Dish[] = texts.map((text, index) => ({
-    id: String(texts.length - index),
+  const dish = (id: number, text: string): Dish => ({
+    id: String(id),
     text,
     createdAt: 1_800_000_000,
     done: false,
     via: 'desktop',
-  }))
+  })
+  let dishes = texts.map((text, index) => dish(texts.length - index, text))
   const changed = async () => {
     await events.dishesChanged.emit()
     return null
@@ -24,10 +25,10 @@ export async function fakeSink(texts: string[], instead: Handlers = {}) {
   const rust = mockCommands({
     listDishes: () => dishes,
     addDish({ text }) {
-      const dish = { ...dishes[0]!, id: String(dishes.length + 1), text }
-      dishes = [dish, ...dishes]
+      const added = dish(dishes.length + 1, text)
+      dishes = [added, ...dishes]
       void changed()
-      return dish
+      return added
     },
     setDishDone({ id, done }) {
       dishes = dishes.map(dish => (dish.id === id ? { ...dish, done } : dish))

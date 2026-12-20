@@ -48,28 +48,35 @@ pub enum AskedBy {
 static WAITING: Mutex<Option<(u32, AskedBy)>> = Mutex::new(None);
 static COUNT: AtomicU32 = AtomicU32::new(0);
 
-/// Asks the page to finish, and then quits. Asking again while it's finishing does nothing.
+/// Asks the page to finish, and then quits. Asking again while it's finishing does
+/// nothing, except that if macOS asks, the answer goes to it, as it's waiting for one.
 pub fn request(app: &AppHandle, asked_by: AskedBy) {
-    let this = (COUNT.fetch_add(1, Ordering::Relaxed), asked_by);
+    let number = COUNT.fetch_add(1, Ordering::Relaxed);
     {
         let mut waiting = WAITING.lock().unwrap();
-        if waiting.is_some() {
+        if let Some((_, by)) = waiting.as_mut() {
+            if *by == AskedBy::Us {
+                *by = asked_by;
+            }
             return;
         }
-        *waiting = Some(this);
+        *waiting = Some((number, asked_by));
     }
     let _ = QuitRequested.emit_to(app, main_window::LABEL);
 
     let app = app.clone();
     thread::spawn(move || {
         thread::sleep(PATIENCE);
-        {
+        let asked_by = {
             let mut waiting = WAITING.lock().unwrap();
-            if *waiting != Some(this) {
-                return;
+            match *waiting {
+                Some((waiting_for, by)) if waiting_for == number => {
+                    *waiting = None;
+                    by
+                }
+                _ => return,
             }
-            *waiting = None;
-        }
+        };
         log::warn!("The page didn't answer, so quitting anyway");
         finish(&app, true, asked_by);
 

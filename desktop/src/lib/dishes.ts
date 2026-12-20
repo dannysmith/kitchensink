@@ -69,5 +69,3 @@ export function dishCommands({ id, text, done }: Dish) {
     },
   } satisfies CommandDefinitions
 }
-
-export type DishCommandId = keyof ReturnType<typeof dishCommands>

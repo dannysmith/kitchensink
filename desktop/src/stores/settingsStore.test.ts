@@ -14,7 +14,7 @@ const light: Settings = { ...DEFAULT_SETTINGS, theme: 'light' }
 /** Fails as a command does. Rust's errors aren't `Error`s. */
 const fail = () =>
   // oxlint-disable-next-line typescript/prefer-promise-reject-errors
-  Promise.reject({ kind: 'couldNotSave', message: 'The disk is full' })
+  Promise.reject({ kind: 'files', message: 'The disk is full' })
 
 it('shows a change at once, and then saves it', async () => {
   const saveSettings = vi.fn(() => null)

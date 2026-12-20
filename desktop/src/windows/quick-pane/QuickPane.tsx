@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import { IconButton } from '@/components/controls/IconButton'
 import { useAddDishMutation } from '@/hooks/mutations/useAddDishMutation'
+import type { AppCommandId } from '@/hooks/useAppCommands'
 import { commands } from '@/lib/bindings'
+import { toAppError } from '@/lib/errors'
 
 /**
  * A field to drop a line into the sink from anywhere. Enter adds it and Escape closes it,
@@ -14,7 +16,8 @@ import { commands } from '@/lib/bindings'
 export function QuickPane() {
   const [text, setText] = useState('')
   const field = useRef<HTMLInputElement>(null)
-  const { mutate, isPending } = useAddDishMutation()
+  // Its failures are shown here: a toast in the corner would be off the edge of the pane
+  const { mutate, isPending, error } = useAddDishMutation()
 
   // Each time it's shown, ready to type
   useEffect(() => {
@@ -43,7 +46,7 @@ export function QuickPane() {
         })
       }}
     >
-      <div className="flex flex-1 items-center gap-2 rounded-xl border bg-popover p-2 pl-4 shadow-xl">
+      <div className="flex flex-1 flex-wrap items-center gap-x-2 rounded-xl border bg-popover p-2 pl-4 shadow-xl">
         <input
           ref={field}
           aria-label="New dish"
@@ -55,11 +58,19 @@ export function QuickPane() {
         <IconButton
           label="Quick Pane Settings"
           onClick={() =>
-            void commands.runCommandIn('main', 'quick-pane-settings')
+            void commands.runCommandIn(
+              'main',
+              'quick-pane-settings' satisfies AppCommandId
+            )
           }
         >
           <SettingsIcon />
         </IconButton>
+        {error && (
+          <p role="alert" className="w-full pb-1 text-xs text-destructive">
+            {toAppError(error).message}
+          </p>
+        )}
       </div>
     </form>
   )

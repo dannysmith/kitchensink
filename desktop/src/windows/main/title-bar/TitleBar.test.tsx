@@ -25,7 +25,6 @@ beforeEach(() => {
       icon: PanelLeftIcon,
       run,
     },
-    quit: { label: 'Quit', group, run },
   })
 })
 

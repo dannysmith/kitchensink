@@ -35,7 +35,6 @@ import { useUiStore } from '@/stores/uiStore'
  */
 export function useAppCommands() {
   const sidebars = useUiStore(state => state.sidebars)
-  const dialog = useUiStore(state => state.dialog)
   const rightPanel = useUiStore(state => state.rightPanel)
   const theme = useSettingsStore(state => state.settings.theme)
 
@@ -56,10 +55,10 @@ export function useAppCommands() {
       group: 'View',
       shortcut: 'Mod+K',
       inPalette: false,
-      run: () =>
-        useUiStore
-          .getState()
-          .showDialog(dialog === 'palette' ? null : 'palette'),
+      run: () => {
+        const { dialog, showDialog } = useUiStore.getState()
+        showDialog(dialog === 'palette' ? null : 'palette')
+      },
     },
     'toggle-left-sidebar': {
       label: sidebars.left ? 'Hide Left Sidebar' : 'Show Left Sidebar',
@@ -84,8 +83,8 @@ export function useAppCommands() {
       // macOS has its own, in its own menu item
       ...(PLATFORM !== 'mac' && { shortcut: 'F11' }),
       run: async () => {
-        const window = getCurrentWindow()
-        await window.setFullscreen(!(await window.isFullscreen()))
+        const appWindow = getCurrentWindow()
+        await appWindow.setFullscreen(!(await appWindow.isFullscreen()))
       },
     },
     'theme-system': {
@@ -141,7 +140,7 @@ export function useAppCommands() {
       icon: PanelTopIcon,
       keywords: 'add drop capture',
       run: async () => {
-        await commands.toggleQuickPane()
+        await commands.showQuickPane()
       },
     },
     'quick-pane-settings': {

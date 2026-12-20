@@ -1,6 +1,6 @@
 # Errors and logging
 
-When something goes wrong, the user sees something sensible and the log says what happened.
+When something goes wrong, the user is told in plain words, and the log has the detail.
 
 ## The log
 
@@ -45,7 +45,7 @@ They all end up in the log:
 
 An error while rendering takes down everything up to the nearest `ErrorBoundary`, and the error screen is shown in its place. There's one around each window, and one around each panel, so a broken sidebar leaves the rest working. Wrap anything else that could fail by itself.
 
-A query with `throwOnError` throws its error while rendering, so its part of the window shows the error screen, and Try again reads it again. A mutation that fails says so in a toast, and so does a command.
+A mutation that fails says so in a toast, and so does a command. A query with `throwOnError` shows the error screen instead: see the architecture guide.
 
 A boundary only catches errors thrown while rendering. One in an event handler or a promise reaches the log, but nothing on screen changes, so handle those where they happen.
 

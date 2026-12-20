@@ -43,6 +43,8 @@ pub fn restore(window: &WebviewWindow) {
         .and_then(|path| fs::read_to_string(path).ok())
         .and_then(|json| serde_json::from_str::<WindowState>(&json).ok())
     else {
+        // So there's a size to go back to if it's maximised before it's moved
+        track(window);
         return;
     };
 
@@ -74,9 +76,11 @@ pub fn restore_shape(window: &WebviewWindow) {
 
 /// Notes how the window is now.
 pub fn track(window: &WebviewWindow) {
-    let mut latest = LATEST.lock().unwrap();
-    if let Some(state) = current(window, *latest) {
-        *latest = Some(state);
+    // Not held while asking the window, which waits for the main thread when it's called
+    // from another
+    let latest = *LATEST.lock().unwrap();
+    if let Some(state) = current(window, latest) {
+        *LATEST.lock().unwrap() = Some(state);
     }
 }
 
@@ -137,15 +141,15 @@ fn current(window: &WebviewWindow, before: Option<WindowState>) -> Option<Window
 
 /// The part of the shared space a display covers, measured as positions are.
 #[derive(Debug, Clone, Copy)]
-struct Area {
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
+pub(crate) struct Area {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
 }
 
 impl Area {
-    fn of(monitor: &Monitor) -> Self {
+    pub fn of(monitor: &Monitor) -> Self {
         let scale = if IS_MAC { monitor.scale_factor() } else { 1.0 };
         let position = monitor.position().to_logical::<f64>(scale);
         let size = monitor.size().to_logical::<f64>(scale);
@@ -156,15 +160,16 @@ impl Area {
             height: size.height,
         }
     }
+
+    pub fn contains(&self, x: f64, y: f64) -> bool {
+        (self.x..self.x + self.width).contains(&x) && (self.y..self.y + self.height).contains(&y)
+    }
 }
 
 /// Whether a window at a position would have enough of its title bar on a display.
 fn can_be_dragged((x, y): (f64, f64), displays: &[Area]) -> bool {
     let (x, y) = (x + 40.0, y + 10.0);
-    displays.iter().any(|display| {
-        (display.x..display.x + display.width).contains(&x)
-            && (display.y..display.y + display.height).contains(&y)
-    })
+    displays.iter().any(|display| display.contains(x, y))
 }
 
 #[cfg(test)]

@@ -1,6 +1,10 @@
 import { create } from 'zustand'
 
-import type { Command, CommandDefinitions } from '@/lib/commands'
+import {
+  type Command,
+  type CommandDefinitions,
+  toCommands,
+} from '@/lib/commands'
 
 interface CommandState {
   /** Every command there is now, including any that can't be run */
@@ -26,10 +30,7 @@ export const useCommandStore = create<CommandState & CommandActions>(
       lists: {},
 
       setList(source, definitions) {
-        const commands = Object.entries(definitions).map(
-          ([id, definition]) => ({ id, ...definition })
-        )
-        update({ ...get().lists, [source]: commands })
+        update({ ...get().lists, [source]: toCommands(definitions) })
       },
       removeList(source) {
         const { [source]: _, ...lists } = get().lists

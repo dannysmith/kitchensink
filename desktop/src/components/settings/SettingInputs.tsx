@@ -40,17 +40,10 @@ interface SettingNumberProps {
   onSave: (value: number) => Promise<void>
   min: number
   max: number
-  step?: number
 }
 
 /** A number, saved in the same way. Leaving it empty puts back what was there. */
-export function SettingNumber({
-  value,
-  onSave,
-  min,
-  max,
-  step = 1,
-}: SettingNumberProps) {
+export function SettingNumber({ value, onSave, min, max }: SettingNumberProps) {
   const { draft, setDraft, save } = useDraft<number | null>(
     value,
     async next => {
@@ -62,7 +55,6 @@ export function SettingNumber({
     <NumberField.Root
       min={min}
       max={max}
-      step={step}
       value={draft}
       onValueChange={next => setDraft(next)}
       onValueCommitted={next => void save(next)}

@@ -165,7 +165,7 @@ impl SettingsFile {
     pub fn save(&self, settings: Settings) -> Result<(), AppError> {
         if !self.can_save {
             return Err(AppError {
-                kind: ErrorKind::CouldNotSave,
+                kind: ErrorKind::Files,
                 message: format!("{} can't be read or moved", self.path.display()),
             });
         }
@@ -174,6 +174,8 @@ impl SettingsFile {
         let json = serde_json::to_string_pretty(&settings).map_err(io::Error::from)?;
         write_safely(&self.path, &json)?;
         loaded.settings = settings;
+        // Told once is enough, now there are new ones
+        loaded.problem = None;
         Ok(())
     }
 }
@@ -217,14 +219,22 @@ fn set_aside(path: &Path) -> io::Result<PathBuf> {
 }
 
 /// Makes the app follow its settings. Called as it starts, and before a change is saved,
-/// so that one it can't follow isn't.
-pub fn apply(app: &AppHandle, settings: &Settings) -> Result<(), AppError> {
+/// so that one it can't follow isn't. Given the settings it followed `before`, it leaves
+/// what hasn't changed: a shortcut it couldn't have then would fail every save.
+pub fn apply(
+    app: &AppHandle,
+    settings: &Settings,
+    before: Option<&Settings>,
+) -> Result<(), AppError> {
     // For every window, menu and dialog. `None` follows the system
     app.set_theme(match settings.theme {
         Theme::System => None,
         Theme::Light => Some(tauri::Theme::Light),
         Theme::Dark => Some(tauri::Theme::Dark),
     });
+    if before.is_some_and(|before| before.quick_pane == settings.quick_pane) {
+        return Ok(());
+    }
     quick_pane::follow_settings(app, &settings.quick_pane)
 }
 
