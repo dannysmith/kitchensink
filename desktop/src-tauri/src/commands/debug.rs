@@ -2,7 +2,7 @@
 
 use std::thread;
 
-use tauri::{AppHandle, WebviewWindow};
+use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
 
 use crate::{
@@ -19,9 +19,13 @@ pub fn debug_fail() -> Result<(), AppError> {
     })
 }
 
-/// Gives the window the frame it has on another platform, as nearly as a Mac can
+/// Gives the main window the frame it has on another platform, as nearly as a Mac can
 #[tauri::command]
-pub fn debug_look_like(window: WebviewWindow, platform: &str) -> Result<(), AppError> {
+pub fn debug_look_like(app: AppHandle, platform: &str) -> Result<(), AppError> {
+    // Only the main window. Changing the quick pane's frame crashes the app
+    let Some(window) = app.get_webview_window(main_window::LABEL) else {
+        return Ok(());
+    };
     #[cfg(target_os = "macos")]
     {
         use tauri::TitleBarStyle;

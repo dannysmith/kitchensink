@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import '@/styles/index.css'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import { Providers } from '@/components/Providers'
+import { connectCommandRequests } from '@/lib/commands'
 import { feelNative } from '@/lib/feel-native'
 import { logCaught, logUncaughtErrors } from '@/lib/log-uncaught'
 import { PLATFORM } from '@/lib/platform'
@@ -21,6 +22,7 @@ export async function renderWindow(content: ReactNode, onReady = () => {}) {
   // First, so nothing is ever drawn with the wrong ones
   await connectSettings()
   await connectQueries()
+  await connectCommandRequests()
 
   createRoot(document.getElementById('root')!, {
     onCaughtError: logFromReact('Error in a component'),

@@ -43,6 +43,18 @@ export const app: Group[] = [
       }),
 
       changes({
+        usage: 'quick-pane <show|hide>',
+        help: 'Show or hide the quick pane. Act on it with --window=quick-pane',
+        async run([which]) {
+          if (which !== 'show' && which !== 'hide') {
+            throw new CliError('Show or hide it?')
+          }
+          await callPage('showQuickPane', which === 'show')
+          console.log(which === 'show' ? 'Showing it' : 'Hidden')
+        },
+      }),
+
+      changes({
         usage: 'seed',
         help: 'Empty the sink and put the same five dishes in it, showing all\nof them with none selected',
         async run() {

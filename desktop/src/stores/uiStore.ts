@@ -13,6 +13,8 @@ interface UiState {
   dialog: Dialog | null
   /** Which of the right sidebar's panels is showing, or would be if it were open */
   rightPanel: RightPanelId
+  /** The settings dialog's pane, which it opens at */
+  settingsPane: string
 }
 
 interface UiActions {
@@ -20,6 +22,7 @@ interface UiActions {
   toggleSidebar: (side: Side) => void
   /** Opens a dialog in place of any other, or with `null`, closes it */
   showDialog: (dialog: Dialog | null) => void
+  showSettings: (pane?: string) => void
   showRightPanel: (panel: RightPanelId) => void
   /** Shows a panel, or if it's already showing, hides the sidebar */
   toggleRightPanel: (panel: RightPanelId) => void
@@ -30,6 +33,7 @@ export const useUiStore = create<UiState & UiActions>((set, get) => ({
   sidebars: { left: true, right: true },
   dialog: null,
   rightPanel: 'dish',
+  settingsPane: 'general',
 
   showSidebar(side, show) {
     set(state => ({ sidebars: { ...state.sidebars, [side]: show } }))
@@ -39,6 +43,9 @@ export const useUiStore = create<UiState & UiActions>((set, get) => ({
   },
   showDialog(dialog) {
     set({ dialog })
+  },
+  showSettings(pane = get().settingsPane) {
+    set({ dialog: 'settings', settingsPane: pane })
   },
   showRightPanel(rightPanel) {
     set({ rightPanel })

@@ -5,4 +5,5 @@
 export const queryKeys = {
   appVersion: ['app-version'],
   dishes: ['dishes'],
+  defaultQuickPaneShortcut: ['default-quick-pane-shortcut'],
 } as const

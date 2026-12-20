@@ -9,6 +9,7 @@ import {
   MoonIcon,
   PanelLeftIcon,
   PanelRightIcon,
+  PanelTopIcon,
   PlusIcon,
   ScrollTextIcon,
   SettingsIcon,
@@ -132,7 +133,23 @@ export function useAppCommands() {
       icon: SettingsIcon,
       shortcut: 'Mod+,',
       keywords: 'preferences options',
-      run: () => useUiStore.getState().showDialog('settings'),
+      run: () => useUiStore.getState().showSettings(),
+    },
+    'open-quick-pane': {
+      label: 'Open Quick Pane',
+      group: 'View',
+      icon: PanelTopIcon,
+      keywords: 'add drop capture',
+      run: async () => {
+        await commands.toggleQuickPane()
+      },
+    },
+    'quick-pane-settings': {
+      label: 'Quick Pane Settings…',
+      group: 'View',
+      icon: PanelTopIcon,
+      keywords: 'shortcut',
+      run: () => useUiStore.getState().showSettings('quick-pane'),
     },
     'open-settings-folder': {
       label: 'Open Settings Folder',

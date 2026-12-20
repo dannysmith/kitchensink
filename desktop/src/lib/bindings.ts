@@ -17,6 +17,16 @@ export const commands = {
 	quit: (options?: InvokeOptions) => __TAURI_INVOKE<void>("quit", undefined, options),
 	/** The page's answer to `QuitRequested`: whether to quit. Without one, it quits now */
 	answerQuit: (quit: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("answer_quit", { quit }, options),
+	/** Shows the quick pane, or hides it if it's showing */
+	toggleQuickPane: (options?: InvokeOptions) => __TAURI_INVOKE<void>("toggle_quick_pane", undefined, options),
+	hideQuickPane: (options?: InvokeOptions) => __TAURI_INVOKE<void>("hide_quick_pane", undefined, options),
+	/** The quick pane's shortcut when the settings don't give one */
+	defaultQuickPaneShortcut: (options?: InvokeOptions) => __TAURI_INVOKE<string>("default_quick_pane_shortcut", undefined, options),
+	/**
+	 * Brings another window forward and asks it to run one of its commands. For the main
+	 * window it's whatever's in `useAppCommands`
+	 */
+	runCommandIn: (window: string, command: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("run_command_in", { window, command }, options),
 	listDishes: (options?: InvokeOptions) => __TAURI_INVOKE<Dish[]>("list_dishes", undefined, options),
 	addDish: (text: string, options?: InvokeOptions) => __TAURI_INVOKE<Dish>("add_dish", { text }, options),
 	setDishDone: (id: string, done: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dish_done", { id, done }, options),
@@ -30,7 +40,7 @@ export const commands = {
 	 */
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	debugFail: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_fail", undefined, options),
-	/** Gives the window the frame it has on another platform, as nearly as a Mac can */
+	/** Gives the main window the frame it has on another platform, as nearly as a Mac can */
 	debugLookLike: (platform: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_look_like", { platform }, options),
 	/**
 	 * Panics on a thread of its own, which a dev build survives. A release build
@@ -47,6 +57,7 @@ export const commands = {
 export const events = {
 	dishesChanged: makeEvent<DishesChanged, DishesChanged>("dishes-changed"),
 	quitRequested: makeEvent<QuitRequested, QuitRequested>("quit-requested"),
+	runCommand: makeEvent<RunCommand, RunCommand>("run-command"),
 	settingsChanged: makeEvent<SettingsChanged, SettingsChanged>("settings-changed"),
 	showToast: makeEvent<ShowToast, ShowToast>("show-toast"),
 };
@@ -88,7 +99,7 @@ export const tauriEvents = {
 };
 
 /* Constants */
-export const defaultSettings = {"examples":{"cupboard":null,"days":["saturday","sunday"],"plates":12,"rinseFirst":true,"sinkName":"Kitchen","water":"hot"},"theme":"system"} as const;
+export const defaultSettings = {"examples":{"cupboard":null,"days":["saturday","sunday"],"plates":12,"rinseFirst":true,"sinkName":"Kitchen","water":"hot"},"quickPane":{"enabled":true,"shortcut":null},"theme":"system"} as const;
 
 /* Types */
 /**
@@ -149,6 +160,16 @@ export type LoadedSettings = {
 	problem?: string | null,
 };
 
+export type QuickPaneSettings = {
+	/**  Whether its shortcut works */
+	enabled: boolean,
+	/**
+	 *  As the front end writes it, such as `Mod+Alt+K`. Without one, it's
+	 *  `quick_pane::DEFAULT_SHORTCUT`, which a dev build has its own of
+	 */
+	shortcut?: string | null,
+};
+
 /**
  *  The user asked to quit. The main window finishes what it's doing, and answers with
  *  the `answer_quit` command.
@@ -156,11 +177,18 @@ export type LoadedSettings = {
 export type QuitRequested = null;
 
 /**
+ *  Asks a window to run one of its commands, by its id. For a window to do something
+ *  that belongs to another, such as the quick pane opening the main window's settings.
+ */
+export type RunCommand = string;
+
+/**
  *  Every setting, and its default. To add one, add a field, and its value to `default`.
  *  A file from before it was added gets the default.
  */
 export type Settings = {
 	theme: Theme,
+	quickPane: QuickPaneSettings,
 	examples: Examples,
 };
 
@@ -218,6 +246,10 @@ export type MockCommandHandlers = {
     showWindow: () => null | Promise<null>,
     quit: () => void | Promise<void>,
     answerQuit: (args: { quit: boolean }) => void | Promise<void>,
+    toggleQuickPane: () => void | Promise<void>,
+    hideQuickPane: () => void | Promise<void>,
+    defaultQuickPaneShortcut: () => string | Promise<string>,
+    runCommandIn: (args: { window: string; command: string }) => null | Promise<null>,
     listDishes: () => Dish[] | Promise<Dish[]>,
     addDish: (args: { text: string }) => Dish | Promise<Dish>,
     setDishDone: (args: { id: string; done: boolean }) => null | Promise<null>,
@@ -319,6 +351,10 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
             case "show_window": calls.push({ command: "showWindow", args }); return mockCommandHandler(mockHandlers.showWindow, "show_window", args);
             case "quit": calls.push({ command: "quit", args }); return mockCommandHandler(mockHandlers.quit, "quit", args);
             case "answer_quit": calls.push({ command: "answerQuit", args }); return mockCommandHandler(mockHandlers.answerQuit, "answer_quit", args);
+            case "toggle_quick_pane": calls.push({ command: "toggleQuickPane", args }); return mockCommandHandler(mockHandlers.toggleQuickPane, "toggle_quick_pane", args);
+            case "hide_quick_pane": calls.push({ command: "hideQuickPane", args }); return mockCommandHandler(mockHandlers.hideQuickPane, "hide_quick_pane", args);
+            case "default_quick_pane_shortcut": calls.push({ command: "defaultQuickPaneShortcut", args }); return mockCommandHandler(mockHandlers.defaultQuickPaneShortcut, "default_quick_pane_shortcut", args);
+            case "run_command_in": calls.push({ command: "runCommandIn", args }); return mockCommandHandler(mockHandlers.runCommandIn, "run_command_in", args);
             case "list_dishes": calls.push({ command: "listDishes", args }); return mockCommandHandler(mockHandlers.listDishes, "list_dishes", args);
             case "add_dish": calls.push({ command: "addDish", args }); return mockCommandHandler(mockHandlers.addDish, "add_dish", args);
             case "set_dish_done": calls.push({ command: "setDishDone", args }); return mockCommandHandler(mockHandlers.setDishDone, "set_dish_done", args);

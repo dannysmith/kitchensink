@@ -11,6 +11,7 @@ mod files;
 mod links;
 mod logging;
 mod main_window;
+mod quick_pane;
 mod quit;
 mod settings;
 mod window_state;
@@ -41,14 +42,22 @@ pub fn run() {
         .plugin(logging::plugin())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(bindings.invoke_handler())
         .setup(move |app| {
             bindings.mount_events(app)?;
             logging::log_start(app);
 
+            #[cfg(target_os = "macos")]
+            app.handle().plugin(tauri_nspanel::init())?;
+            quick_pane::create(app.handle())?;
+
             let settings = SettingsFile::open(app.path().app_config_dir()?.join("settings.json"));
-            settings::apply(app.handle(), &settings.get().settings);
+            // Another app having the quick pane's shortcut shouldn't stop this one starting
+            if let Err(error) = settings::apply(app.handle(), &settings.get().settings) {
+                log::warn!("{}", error.message);
+            }
             app.manage(settings);
             app.manage(dishes::Sink::default());
 
@@ -67,6 +76,7 @@ pub fn run() {
         .expect("error while building tauri application")
         .run(|app, event| {
             main_window::on_event(app, &event);
+            quick_pane::on_event(app, &event);
             if let RunEvent::Exit = event {
                 #[cfg(debug_assertions)]
                 agent_bridge::stop();

@@ -21,6 +21,10 @@ pub fn builder() -> Builder<tauri::Wry> {
             commands::app::show_window,
             commands::app::quit,
             commands::app::answer_quit,
+            commands::app::toggle_quick_pane,
+            commands::app::hide_quick_pane,
+            commands::app::default_quick_pane_shortcut,
+            commands::app::run_command_in,
             commands::dishes::list_dishes,
             commands::dishes::add_dish,
             commands::dishes::set_dish_done,
@@ -42,6 +46,7 @@ pub fn builder() -> Builder<tauri::Wry> {
         .events(collect_events![
             events::DishesChanged,
             events::QuitRequested,
+            events::RunCommand,
             events::SettingsChanged,
             events::ShowToast
         ])

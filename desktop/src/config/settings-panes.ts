@@ -1,8 +1,14 @@
-import { type LucideIcon, SettingsIcon, WrenchIcon } from 'lucide-react'
+import {
+  type LucideIcon,
+  PanelTopIcon,
+  SettingsIcon,
+  WrenchIcon,
+} from 'lucide-react'
 import type { ComponentType } from 'react'
 
 import { AdvancedPane } from '@/components/settings/AdvancedPane'
 import { GeneralPane } from '@/components/settings/GeneralPane'
+import { QuickPanePane } from '@/components/settings/QuickPanePane'
 
 interface SettingsPane {
   id: string
@@ -18,6 +24,12 @@ export const SETTINGS_PANES: SettingsPane[] = [
     label: 'General',
     icon: SettingsIcon,
     Component: GeneralPane,
+  },
+  {
+    id: 'quick-pane',
+    label: 'Quick Pane',
+    icon: PanelTopIcon,
+    Component: QuickPanePane,
   },
   {
     id: 'advanced',

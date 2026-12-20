@@ -26,8 +26,12 @@ pub fn save_settings(
     file: State<SettingsFile>,
     settings: Settings,
 ) -> Result<(), AppError> {
-    file.save(settings.clone())?;
-    settings::apply(&app, &settings);
+    settings::apply(&app, &settings)?;
+    if let Err(error) = file.save(settings.clone()) {
+        // Back to what's in the file, which the front end goes back to as well
+        let _ = settings::apply(&app, &file.get().settings);
+        return Err(error);
+    }
     SettingsChanged(settings).emit_filter(
         &app,
         |target| !matches!(target, EventTarget::WebviewWindow { label } if label == window.label()),

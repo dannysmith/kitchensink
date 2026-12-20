@@ -61,6 +61,7 @@ In `docs/developer/`. Read the ones for what you're changing.
 - `app-data.md`: settings, the file they're in, and how to add one
 - `commands.md`: commands, the palette, shortcuts and the native menu
 - `cross-platform.md`: what differs on macOS, Windows and Linux, closing and quitting, and how to see the others on a Mac
+- `windows.md`: the main window and the quick pane, how windows talk, and how to add one
 - `errors-and-logging.md`: where the log is, errors from Rust, and what happens to the ones nobody handles
 - `agent-tooling.md`: how `bun run app` works, and how to add a command to it
 - `styling.md`: tokens, light and dark, when to use plain CSS, and the styleguide

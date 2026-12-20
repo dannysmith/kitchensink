@@ -9,14 +9,15 @@ const send = (event: string) => () => {
   window.dispatchEvent(new Event(event))
 }
 
-/** Reloads the window as it would be on another platform. `dev.ts` gives it the frame. */
+/** Gives the window another platform's frame, and reloads it to look like that platform. */
 const lookLike = (platform: HotkeyPlatform, label: string) =>
   ({
     label: `Look Like ${label}`,
     group: 'Developer',
     checked: PLATFORM === platform,
-    run: () => {
+    run: async () => {
       localStorage.setItem(LOOK_LIKE_KEY, platform)
+      await commands.debugLookLike(platform)
       location.reload()
     },
   }) as const

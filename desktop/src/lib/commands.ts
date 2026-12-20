@@ -4,6 +4,8 @@ import type { LucideIcon } from 'lucide-react'
 import { COMMAND_GROUPS, type CommandGroup } from '@/config/command-groups'
 import { findCommand } from '@/stores/commandStore'
 
+import { events } from './bindings'
+import { logCaught } from './log-uncaught'
 import { toastError } from './toast'
 
 /**
@@ -53,6 +55,18 @@ export async function runCommand(command: Command) {
 export async function runCommandById(id: string) {
   const command = findCommand(id)
   if (command) await runCommand(command)
+}
+
+/** Runs the commands other windows ask this one to, by `run_command_in` in Rust. */
+export async function connectCommandRequests() {
+  try {
+    await events.runCommand.listen(
+      ({ payload }) => void runCommandById(payload)
+    )
+  } catch (error) {
+    // It happens in a browser, where the styleguide can be open
+    logCaught("Couldn't listen for commands", error)
+  }
 }
 
 /** Puts commands under their headings, leaving out any with nothing under them. */

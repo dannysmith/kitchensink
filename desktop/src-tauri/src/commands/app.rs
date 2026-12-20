@@ -3,9 +3,12 @@
 use tauri::{AppHandle, Manager, WebviewWindow};
 use tauri_plugin_opener::OpenerExt;
 
+use tauri_specta::Event;
+
 use crate::{
     error::AppError,
-    main_window,
+    events::RunCommand,
+    main_window, quick_pane,
     quit::{self, AskedBy},
 };
 
@@ -40,4 +43,32 @@ pub fn quit(app: AppHandle) {
 #[tauri::command]
 pub fn answer_quit(app: AppHandle, quit: bool) {
     quit::answer(&app, quit);
+}
+
+/// Shows the quick pane, or hides it if it's showing
+#[tauri::command]
+pub fn toggle_quick_pane(app: AppHandle) {
+    quick_pane::toggle(&app);
+}
+
+#[tauri::command]
+pub fn hide_quick_pane(app: AppHandle) {
+    quick_pane::hide(&app);
+}
+
+/// The quick pane's shortcut when the settings don't give one
+#[tauri::command]
+pub fn default_quick_pane_shortcut() -> &'static str {
+    quick_pane::DEFAULT_SHORTCUT
+}
+
+/// Brings another window forward and asks it to run one of its commands. For the main
+/// window it's whatever's in `useAppCommands`
+#[tauri::command]
+pub fn run_command_in(app: AppHandle, window: &str, command: String) -> Result<(), AppError> {
+    if window == main_window::LABEL {
+        main_window::bring_back(&app);
+    }
+    RunCommand(command).emit_to(&app, window)?;
+    Ok(())
 }

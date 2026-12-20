@@ -15,6 +15,11 @@ pub struct SettingsChanged(pub Settings);
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
 pub struct DishesChanged;
 
+/// Asks a window to run one of its commands, by its id. For a window to do something
+/// that belongs to another, such as the quick pane opening the main window's settings.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct RunCommand(pub String);
+
 /// The user asked to quit. The main window finishes what it's doing, and answers with
 /// the `answer_quit` command.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]

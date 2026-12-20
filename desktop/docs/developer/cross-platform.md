@@ -7,6 +7,7 @@ The app is developed on a Mac, and has to behave like a native app on Windows an
 | **Title bar**          | Ours, with the system's traffic lights drawn over it     | Ours, with window controls that we draw     | The system's, with ours as a toolbar   |
 | **Menu**               | The menu bar                                             | In the title bar                            | Native, above the toolbar              |
 | **Closing the window** | Hides it. The Dock icon brings it back                   | Quits                                       | Quits                                  |
+| **The quick pane**     | A panel, which opens over apps that are full screen      | A window that stays on top                  | The same, but no shortcut on Wayland   |
 | **Webview**            | WebKit, as up to date as the Mac's Safari                | WebView2, which is Chromium                 | WebKitGTK, from the system             |
 
 ## Where the differences are

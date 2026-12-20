@@ -6,10 +6,7 @@ use std::{
     time::Duration,
 };
 
-use tauri::{
-    App, AppHandle, Manager, RunEvent, WebviewWindow, WebviewWindowBuilder, WindowEvent,
-    webview::NewWindowResponse,
-};
+use tauri::{App, AppHandle, Manager, RunEvent, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 use crate::{links, window_state};
 
@@ -28,14 +25,8 @@ pub fn create(app: &App) -> tauri::Result<()> {
         .iter()
         .find(|window| window.label == LABEL)
         .expect("tauri.conf.json has the main window");
-    let (navigating, opening) = (app.handle().clone(), app.handle().clone());
-
-    let builder = WebviewWindowBuilder::from_config(app, config)?
-        .on_navigation(move |url| links::follow(&navigating, url))
-        .on_new_window(move |url, _| {
-            links::open_outside(&opening, &url);
-            NewWindowResponse::Deny
-        })
+    let builder = WebviewWindowBuilder::from_config(app, config)?;
+    let builder = links::keep_in_app(builder, app.handle())
         // Reload, find and print, which are a browser's. Only Windows has them
         .browser_accelerator_keys(false);
 

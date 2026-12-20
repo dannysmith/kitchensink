@@ -71,6 +71,7 @@ export const nativeWindow = {
   toggleMaximize: vi.fn(() => Promise.resolve()),
   close: vi.fn(() => Promise.resolve()),
   onResized: () => Promise.resolve(() => {}),
+  onFocusChanged: () => Promise.resolve(() => {}),
 }
 
 /** Items aren't forgotten, because a menu lasts as long as the module that made it. */

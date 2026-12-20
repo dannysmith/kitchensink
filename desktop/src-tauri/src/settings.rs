@@ -16,6 +16,7 @@ use tauri::AppHandle;
 use crate::{
     error::{AppError, ErrorKind},
     files::write_safely,
+    quick_pane,
 };
 
 /// Every setting, and its default. To add one, add a field, and its value to `default`.
@@ -24,6 +25,7 @@ use crate::{
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub theme: Theme,
+    pub quick_pane: QuickPaneSettings,
     pub examples: Examples,
 }
 
@@ -33,6 +35,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             theme: Theme::System,
+            quick_pane: QuickPaneSettings::default(),
             examples: Examples::default(),
         }
     }
@@ -44,6 +47,25 @@ pub enum Theme {
     System,
     Light,
     Dark,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct QuickPaneSettings {
+    /// Whether its shortcut works
+    pub enabled: bool,
+    /// As the front end writes it, such as `Mod+Alt+K`. Without one, it's
+    /// `quick_pane::DEFAULT_SHORTCUT`, which a dev build has its own of
+    pub shortcut: Option<String>,
+}
+
+impl Default for QuickPaneSettings {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            shortcut: None,
+        }
+    }
 }
 
 /// Settings that do nothing. There's one for each kind of control, to show how it's done.
@@ -194,14 +216,16 @@ fn set_aside(path: &Path) -> io::Result<PathBuf> {
     Ok(kept)
 }
 
-/// Makes the app follow its settings. Called as it starts and after every change.
-pub fn apply(app: &AppHandle, settings: &Settings) {
+/// Makes the app follow its settings. Called as it starts, and before a change is saved,
+/// so that one it can't follow isn't.
+pub fn apply(app: &AppHandle, settings: &Settings) -> Result<(), AppError> {
     // For every window, menu and dialog. `None` follows the system
     app.set_theme(match settings.theme {
         Theme::System => None,
         Theme::Light => Some(tauri::Theme::Light),
         Theme::Dark => Some(tauri::Theme::Dark),
     });
+    quick_pane::follow_settings(app, &settings.quick_pane)
 }
 
 #[cfg(test)]

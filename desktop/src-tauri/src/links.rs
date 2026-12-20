@@ -1,10 +1,24 @@
 //! Keeps links from taking the app's place in its window, by opening them in the browser.
 
-use tauri::{AppHandle, Url};
+use tauri::{AppHandle, Manager, Url, WebviewWindowBuilder, Wry, webview::NewWindowResponse};
 use tauri_plugin_opener::OpenerExt;
 
+/// Has a window open links in the browser, and never in itself. Every window's made with it.
+pub fn keep_in_app<'a, M: Manager<Wry>>(
+    builder: WebviewWindowBuilder<'a, Wry, M>,
+    app: &AppHandle,
+) -> WebviewWindowBuilder<'a, Wry, M> {
+    let (navigating, opening) = (app.clone(), app.clone());
+    builder
+        .on_navigation(move |url| follow(&navigating, url))
+        .on_new_window(move |url, _| {
+            open_outside(&opening, &url);
+            NewWindowResponse::Deny
+        })
+}
+
 /// Whether a window may go to an address. If it isn't the app's, opens it outside.
-pub fn follow(app: &AppHandle, url: &Url) -> bool {
+fn follow(app: &AppHandle, url: &Url) -> bool {
     let dev_url = app.config().build.dev_url.as_ref();
     let own = is_own(url, dev_url.filter(|_| tauri::is_dev()));
     if !own {

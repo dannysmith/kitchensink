@@ -1,8 +1,7 @@
-import { useState } from 'react'
-
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SETTINGS_PANES } from '@/config/settings-panes'
+import { useUiStore } from '@/stores/uiStore'
 
 interface SettingsDialogProps {
   open: boolean
@@ -11,8 +10,8 @@ interface SettingsDialogProps {
 
 /** The app's settings. Each is saved as it's changed, so there's nothing to confirm. */
 export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
-  // Here, and not in the tabs, so it opens where it was left
-  const [pane, setPane] = useState(SETTINGS_PANES[0]?.id)
+  // In the store, so a command can open it at a pane, and it opens where it was left
+  const pane = useUiStore(state => state.settingsPane)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -20,7 +19,9 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
         <Tabs
           orientation="vertical"
           value={pane}
-          onValueChange={setPane}
+          onValueChange={(settingsPane: string) =>
+            useUiStore.setState({ settingsPane })
+          }
           className="min-h-0 gap-0"
         >
           <div className="w-44 shrink-0 space-y-3 border-r bg-muted p-3">

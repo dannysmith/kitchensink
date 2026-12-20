@@ -31,6 +31,7 @@ Rust, in `src-tauri/src/`:
 | `dishes.rs`     | The example's dishes, kept in memory                                       |
 | `main_window.rs` | Makes the main window, and says what closing it does                      |
 | `window_state.rs` | Remembers its size and position                                          |
+| `quick_pane.rs` | The quick pane, and its shortcut. See `windows.md`                         |
 | `quit.rs`       | Has quitting wait for the page. See `cross-platform.md`                    |
 | `links.rs`      | Opens links in the browser, and not in the app's window                    |
 | `settings.rs`   | The settings, and the file they're in. See `app-data.md`                   |
@@ -43,7 +44,7 @@ Rust, in `src-tauri/src/`:
 
 ## Starting a window
 
-Each window has its own page and its own React tree, and shares nothing with the others. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers. The main window is made hidden, and its entry point shows it once there's something in it. If that hasn't happened after five seconds, Rust shows it anyway. In dev it also loads the window's `dev.ts`, which lets agents drive it.
+Each window has its own page and its own React tree, and shares nothing with the others. `windows.md` has how they talk, and how to add one. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers. The main window is made hidden, and its entry point shows it once there's something in it. If that hasn't happened after five seconds, Rust shows it anyway. In dev it also loads the window's `dev.ts`, which lets agents drive it.
 
 ## Calling Rust
 

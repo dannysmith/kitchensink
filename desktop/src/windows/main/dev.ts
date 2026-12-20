@@ -1,3 +1,5 @@
+import { detectPlatform } from '@tanstack/react-hotkeys'
+
 import { installAgentBridge } from '@/lib/agent-bridge/install'
 import { commands } from '@/lib/bindings'
 import { debugCommands } from '@/lib/debug'
@@ -9,7 +11,8 @@ import { useUiStore } from '@/stores/uiStore'
 // Not from a component, so they're still there when the window has crashed
 useCommandStore.getState().setList('debug', debugCommands)
 
-void commands.debugLookLike(PLATFORM)
+// Its frame goes back to normal each time the app starts
+if (PLATFORM !== detectPlatform()) void commands.debugLookLike(PLATFORM)
 
 /** What agents can do in this window, for the commands in `scripts/app/commands/app.ts`. */
 export const agentActions = {
@@ -22,6 +25,10 @@ export const agentActions = {
 
   listDishes: () => commands.listDishes(),
   addDish: (text: string) => commands.addDish(text),
+
+  showQuickPane: async (show: boolean) => {
+    await (show ? commands.toggleQuickPane() : commands.hideQuickPane())
+  },
 
   /** Puts the sink, and what's showing of it, in the same state every time. */
   async seed() {

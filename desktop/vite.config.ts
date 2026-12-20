@@ -26,7 +26,11 @@ export default defineConfig({
 
   // The oldest webview the app runs in, which is the one macOS 12 can have. Without it,
   // Vite rewrites the CSS for older ones, and a release would differ from dev
-  build: { target: 'safari17.5' },
+  build: {
+    target: 'safari17.5',
+    // Every window's page. The styleguide isn't one, so it's left out of a release
+    rollupOptions: { input: ['index.html', 'quick-pane.html'] },
+  },
 
   test: {
     environment: 'jsdom',
