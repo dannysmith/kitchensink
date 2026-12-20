@@ -6,7 +6,7 @@ import { SETTINGS_PANES, type SettingsPaneId } from '@/config/settings-panes'
 export type Side = 'left' | 'right'
 
 /** The window's own dialogs. There's only ever one open */
-type Dialog = 'palette' | 'settings' | 'shortcuts'
+type Dialog = 'palette' | 'settings' | 'shortcuts' | 'update'
 
 interface UiState {
   /** Which sidebars are showing */

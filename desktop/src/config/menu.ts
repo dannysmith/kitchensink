@@ -35,6 +35,7 @@ export const MAC_MENU: Submenu[] = [
     label: 'Kitchen Sink',
     items: [
       'About',
+      'check-for-updates',
       'Separator',
       'settings',
       'Separator',
@@ -70,7 +71,14 @@ export const LINUX_MENU: Submenu[] = [
   },
   {
     label: 'Help',
-    items: [...HELP, 'Separator', 'open-log-folder', 'Separator', 'About'],
+    items: [
+      ...HELP,
+      'Separator',
+      'open-log-folder',
+      'Separator',
+      'check-for-updates',
+      'About',
+    ],
   },
 ]
 
@@ -79,6 +87,6 @@ export const WINDOWS_MENU: AppCommandId[][] = [
   ['new-dish'],
   [...VIEW, 'toggle-full-screen'],
   THEME,
-  [...HELP, 'open-log-folder'],
+  [...HELP, 'open-log-folder', 'check-for-updates'],
   ['settings', 'quit'],
 ]

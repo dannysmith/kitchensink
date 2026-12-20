@@ -11,6 +11,7 @@ import {
   PanelRightIcon,
   PanelTopIcon,
   PlusIcon,
+  RefreshCwIcon,
   ScrollTextIcon,
   SettingsIcon,
   SunIcon,
@@ -26,6 +27,7 @@ import type { CommandDefinition, CommandDefinitions } from '@/lib/commands'
 import { ADD_DISH_ID } from '@/lib/dishes'
 import { PLATFORM } from '@/lib/platform'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { useUpdateStore } from '@/stores/updateStore'
 import { useUiStore } from '@/stores/uiStore'
 
 /**
@@ -149,6 +151,13 @@ export function useAppCommands() {
       icon: PanelTopIcon,
       keywords: 'shortcut',
       run: () => useUiStore.getState().showSettings('quick-pane'),
+    },
+    'check-for-updates': {
+      label: 'Check for Updates…',
+      group: 'Help',
+      icon: RefreshCwIcon,
+      keywords: 'upgrade new version',
+      run: () => useUpdateStore.getState().check(true),
     },
     'open-settings-folder': {
       label: 'Open Settings Folder',

@@ -24,9 +24,14 @@ export async function connectQuit() {
   await events.quitRequested.listen(() => void finishAndAnswer())
 }
 
+/** Waits for everything quitting would wait for. Rejects if any of it can't finish. */
+export async function finishBeforeQuitting() {
+  await Promise.all([...unfinished].map(finish => finish()))
+}
+
 async function finishAndAnswer() {
   try {
-    await Promise.all([...unfinished].map(finish => finish()))
+    await finishBeforeQuitting()
   } catch (error) {
     logCaught("Didn't quit, because something couldn't finish", error)
     await commands.answerQuit(false)

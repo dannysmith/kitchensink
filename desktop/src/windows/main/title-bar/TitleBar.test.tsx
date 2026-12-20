@@ -45,3 +45,11 @@ it('has a button for a command, which leaves focus where it was', async () => {
   expect(field).toHaveFocus()
   expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
 })
+
+it("says when it's a test build, and what it's a build of", async () => {
+  mockCommands({ getAppVersion: () => '1.2.4-prerelease.1' })
+  renderWithProviders(<TitleBar />)
+  expect(
+    await screen.findByText('Test build 1.2.4-prerelease.1')
+  ).toBeInTheDocument()
+})

@@ -13,6 +13,7 @@ import {
 } from './Overlays'
 import { SettingsExample } from './SettingsExample'
 import { TypeAndShape } from './TypeAndShape'
+import { UpdateExample } from './UpdateExample'
 
 export interface SectionProps {
   /** Whether it's the only one on the page. If so, anything that opens is open */
@@ -45,5 +46,6 @@ export const SECTIONS: Section[] = [
     title: 'Keyboard shortcuts',
     Component: ShortcutsExample,
   },
+  { id: 'update', title: 'Update dialog', Component: UpdateExample },
   { id: 'feedback', title: 'Feedback', Component: Feedback },
 ]

@@ -21,6 +21,14 @@ vi.mock(
   async () => (await import('./native')).menuModule
 )
 vi.mock('@tauri-apps/api/app', async () => (await import('./native')).appModule)
+vi.mock(
+  '@tauri-apps/plugin-updater',
+  async () => (await import('./native')).updaterModule
+)
+vi.mock(
+  '@tauri-apps/plugin-process',
+  async () => (await import('./native')).processModule
+)
 vi.mock('@tauri-apps/api/window', () => ({
   getCurrentWindow: () => nativeWindow,
 }))

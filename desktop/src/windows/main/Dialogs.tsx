@@ -1,6 +1,7 @@
 import { CommandPalette } from '@/components/commands/CommandPalette'
 import { ShortcutsDialog } from '@/components/commands/ShortcutsDialog'
 import { SettingsDialog } from '@/components/settings/SettingsDialog'
+import { UpdateDialog } from '@/components/updates/UpdateDialog'
 import { useCommandStore } from '@/stores/commandStore'
 import { useUiStore } from '@/stores/uiStore'
 
@@ -23,6 +24,7 @@ export function Dialogs() {
         commands={commands}
       />
       <SettingsDialog open={dialog === 'settings'} onOpenChange={close} />
+      <UpdateDialog open={dialog === 'update'} onOpenChange={close} />
     </>
   )
 }

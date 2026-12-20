@@ -74,8 +74,50 @@ export const nativeWindow = {
   onFocusChanged: () => Promise.resolve(() => {}),
 }
 
+/** What Tauri's updater finds, and whether the app's been restarted into it. */
+export const nativeUpdater = {
+  /** The version `check()` finds, if there's one newer than 1.2.3 */
+  available: null as string | null,
+  /** What `check()` rejects with instead, such as when there's no network */
+  failure: null as string | null,
+  installed: false,
+  restarted: false,
+}
+
+export const updaterModule = {
+  check() {
+    const { available, failure } = nativeUpdater
+    if (failure) return Promise.reject(new Error(failure))
+    if (!available) return Promise.resolve(null)
+    return Promise.resolve({
+      version: available,
+      currentVersion: '1.2.3',
+      downloadAndInstall(onEvent: (event: object) => void) {
+        onEvent({ event: 'Started', data: { contentLength: 100 } })
+        onEvent({ event: 'Progress', data: { chunkLength: 100 } })
+        onEvent({ event: 'Finished' })
+        nativeUpdater.installed = true
+        return Promise.resolve()
+      },
+    })
+  },
+}
+
+export const processModule = {
+  relaunch() {
+    nativeUpdater.restarted = true
+    return Promise.resolve()
+  },
+}
+
 /** Items aren't forgotten, because a menu lasts as long as the module that made it. */
 export function resetNative() {
   nativeMenu.changes.length = 0
   nativeMenu.popups.length = 0
+  Object.assign(nativeUpdater, {
+    available: null,
+    failure: null,
+    installed: false,
+    restarted: false,
+  })
 }

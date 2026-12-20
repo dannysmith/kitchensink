@@ -58,6 +58,19 @@ The script checks the branch is made from the latest release and has nothing els
 
 Each update file has a `.sig` beside it. A release also has `kitchensink-desktop-latest.dmg`, `.msi`, `.AppImage` and `.deb`, and `SHA256SUMS` for every installer under both names.
 
+## The updater
+
+Tauri's updater plugin downloads, checks and installs an update. The app decides when to look, and has a dialog of its own: `src/stores/updateStore.ts` runs it, and `src/components/updates/UpdateDialog.tsx` shows each step. The styleguide has every step, which is the way to see them without a release.
+
+- **It looks five seconds after the app starts,** in a release build. It says nothing unless there's an update the user hasn't skipped, and logs a check that fails.
+- **Check for Updates…** is in the app menu on a Mac, and under Help elsewhere. It always shows the dialog, even for a skipped version, and says why a check failed. It works in a dev build, which checks against the real releases.
+- **The notes come from GitHub's API** when an update's found: every desktop release after the installed version, up to the one offered, newest first. `latest.json` has notes too, but they're what the draft said as it built, before any were written. If the notes can't be read, the update's still offered.
+- **HTML in the notes is left out,** so nothing in a release's notes can run in the app.
+- **Restart now waits for what quitting waits for,** anything registered with `beforeQuit`.
+- **`requireSignedVersion` is on.** Each update's signature includes its version, so a `latest.json` that pairs a new version number with an older file is refused.
+
+The public key is in `tauri.conf.json`. Until it's there, a release can't be signed, so `bun run tauri build` needs `--no-sign`, as CI uses.
+
 ## Only desktop releases are "latest"
 
 The updater reads `releases/latest/download/latest.json`, and the website's buttons link to `releases/latest/download/kitchensink-desktop-latest.*`. A repo has one latest release, so every other product's release workflow sets `make_latest: false`.
