@@ -11,6 +11,10 @@ use crate::settings::Settings;
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
 pub struct SettingsChanged(pub Settings);
 
+/// The dishes changed, so any list of them has to be read again. Sent to every window.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct DishesChanged;
+
 /// The user asked to quit. The main window finishes what it's doing, and answers with
 /// the `answer_quit` command.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]

@@ -1,13 +1,12 @@
 import { CrashOn } from '@/components/debug/CrashOn'
-import { useAppVersionQuery } from '@/hooks/queries/useAppVersionQuery'
+import { AddDish } from '@/components/dishes/AddDish'
+import { DishList } from '@/components/dishes/DishList'
 
 export function MainArea() {
-  const { data: version } = useAppVersionQuery()
-
   return (
-    <main className="h-full overflow-y-auto p-4 text-sm">
-      Main area
-      {version && <p className="text-muted-foreground">Version {version}</p>}
+    <main className="flex h-full flex-col">
+      <AddDish />
+      <DishList />
       {import.meta.env.DEV && <CrashOn event="debug:crash-main" />}
     </main>
   )

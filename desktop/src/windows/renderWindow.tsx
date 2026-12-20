@@ -7,6 +7,7 @@ import { Providers } from '@/components/Providers'
 import { feelNative } from '@/lib/feel-native'
 import { logCaught, logUncaughtErrors } from '@/lib/log-uncaught'
 import { PLATFORM } from '@/lib/platform'
+import { connectQueries } from '@/lib/query-client'
 import { connectSettings } from '@/stores/settingsStore'
 
 /**
@@ -19,6 +20,7 @@ export async function renderWindow(content: ReactNode, onReady = () => {}) {
   document.documentElement.dataset.platform = PLATFORM
   // First, so nothing is ever drawn with the wrong ones
   await connectSettings()
+  await connectQueries()
 
   createRoot(document.getElementById('root')!, {
     onCaughtError: logFromReact('Error in a component'),

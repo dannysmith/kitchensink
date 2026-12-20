@@ -3,6 +3,7 @@ import { commands } from '@/lib/bindings'
 import { debugCommands } from '@/lib/debug'
 import { PLATFORM } from '@/lib/platform'
 import { useCommandStore } from '@/stores/commandStore'
+import { useDishStore } from '@/stores/dishStore'
 import { useUiStore } from '@/stores/uiStore'
 
 // Not from a component, so they're still there when the window has crashed
@@ -18,9 +19,25 @@ export const agentActions = {
     showSidebar('left', left)
     showSidebar('right', right)
   },
+
+  listDishes: () => commands.listDishes(),
+  addDish: (text: string) => commands.addDish(text),
+
+  /** Puts the sink, and what's showing of it, in the same state every time. */
+  async seed() {
+    await commands.debugSeedDishes()
+    useDishStore.getState().showFilter('all')
+  },
 }
 
 installAgentBridge({
-  state: { sidebars: () => useUiStore.getState().sidebars },
+  state: {
+    sidebars: () => useUiStore.getState().sidebars,
+    rightPanel: () => useUiStore.getState().rightPanel,
+    dishes: () => {
+      const { filter, selectedId } = useDishStore.getState()
+      return { filter, selectedId }
+    },
+  },
   actions: agentActions,
 })

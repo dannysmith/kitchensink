@@ -20,6 +20,36 @@ export const app: Group[] = [
           console.log(`Showing ${which}`)
         },
       }),
+
+      {
+        usage: 'dishes',
+        help: "List what's in the sink",
+        async run() {
+          const dishes = await callPage('listDishes')
+          if (!dishes.length) console.log('The sink is empty')
+          for (const { id, text, done } of dishes) {
+            console.log(`${id.padEnd(4)} ${done ? '[x]' : '[ ]'} ${text}`)
+          }
+        },
+      },
+
+      changes({
+        usage: 'add-dish <text>',
+        help: 'Drop a line of text into the sink',
+        async run(words) {
+          const { id } = await callPage('addDish', words.join(' '))
+          console.log(`Added dish ${id}`)
+        },
+      }),
+
+      changes({
+        usage: 'seed',
+        help: 'Empty the sink and put the same five dishes in it, showing all\nof them with none selected',
+        async run() {
+          await callPage('seed')
+          console.log('The sink has five dishes in it')
+        },
+      }),
     ],
   },
 ]

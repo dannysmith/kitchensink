@@ -11,7 +11,7 @@ Test each behaviour at the cheapest level that can see it go wrong.
 | Rust            | Logic, and anything that touches files              | Plain functions, `tempfile`      |
 | `lib/`          | Logic with no React in it                           | Plain input and output           |
 | Components      | What the user sees and does, and what Rust is asked | `renderWithProviders`, jsdom     |
-| The running app | Layout, WebKit, native menus and windows            | By looking, with `bun run app`. Aboid automated tests which require this.   |
+| The running app | Layout, WebKit, native menus and windows            | By looking, with `bun run app`. Avoid automated tests which require this.   |
 
 Logic inside a component belongs in `lib/` with a test of its own, not in a render.
 
@@ -30,14 +30,20 @@ Every test starts with a fake Rust side that rejects any command. Stub the ones 
 
 ```tsx
 const rust = mockCommands({ getAppVersion: () => '1.2.3' })
-renderWithProviders(<MainArea />)
-expect(await screen.findByText('Version 1.2.3')).toBeInTheDocument()
+renderWithProviders(<WindowsMenu />)
 expect(rust.calls).toEqual([{ command: 'getAppVersion', args: {} }])
 ```
 
-A stub that rejects makes the command fail. Rust's errors are plain objects with a `kind` and a `message`, as in `settingsStore.test.ts`. Calling `mockCommands` again replaces every earlier stub.
+A stub that rejects makes the command fail. Rust's errors are plain objects with a `kind` and a `message`, as in `settingsStore.test.ts`. Calling `mockCommands` again replaces every earlier stub, and forgets who was listening for events.
 
-Every store goes back to how it started after each test. The log plugin is faked for every test, so logging does nothing. Check what was logged with `expect(logError).toHaveBeenCalledWith(…)`. Fake any other plugin with `vi.mock` in the test that needs it.
+`fakeSink` in `src/test/sink.ts` stands in for Rust's dishes, and sends the event Rust sends when they change. `MainArea.test.tsx` uses it.
+
+Every store goes back to how it started after each test. Some of the outside world is faked for every test:
+
+- **The log,** so logging does nothing. Check what was logged with `expect(logError).toHaveBeenCalledWith(…)`.
+- **Native menus and the window,** in `src/test/native.ts`. `nativeMenu` has what was made and what popped up, `clickMenuItem` clicks an item, and `nativeWindow`'s functions are spies.
+
+Fake any other plugin with `vi.mock` in the test that needs it. To test how something looks on another platform, set the key a dev build uses, before anything reads it, as `TitleBar.windows.test.tsx` does.
 
 ## Where they go
 

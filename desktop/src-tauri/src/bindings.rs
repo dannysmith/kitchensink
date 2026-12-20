@@ -21,6 +21,10 @@ pub fn builder() -> Builder<tauri::Wry> {
             commands::app::show_window,
             commands::app::quit,
             commands::app::answer_quit,
+            commands::dishes::list_dishes,
+            commands::dishes::add_dish,
+            commands::dishes::set_dish_done,
+            commands::dishes::delete_dish,
             commands::settings::get_settings,
             commands::settings::open_settings_folder,
             commands::settings::save_settings,
@@ -32,8 +36,11 @@ pub fn builder() -> Builder<tauri::Wry> {
             commands::debug::debug_panic,
             #[cfg(debug_assertions)]
             commands::debug::debug_toast,
+            #[cfg(debug_assertions)]
+            commands::dishes::debug_seed_dishes,
         ])
         .events(collect_events![
+            events::DishesChanged,
             events::QuitRequested,
             events::SettingsChanged,
             events::ShowToast

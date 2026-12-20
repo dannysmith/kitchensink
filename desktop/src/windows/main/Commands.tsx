@@ -21,7 +21,10 @@ export function Commands() {
         ? {
             hotkey: command.shortcut,
             callback: () => void runCommand(command),
-            options: { enabled: command.enabled !== false },
+            options: {
+              enabled: command.enabled !== false,
+              ignoreInputs: command.whileTyping === false ? true : 'auto',
+            },
           }
         : []
     )

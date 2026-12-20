@@ -1,7 +1,9 @@
+import { DishFilters } from '@/components/dishes/DishFilters'
+
 export function LeftSidebar() {
   return (
-    <aside className="h-full overflow-y-auto p-4 text-sm text-muted-foreground">
-      Left sidebar
-    </aside>
+    <nav aria-label="Sidebar" className="h-full overflow-y-auto bg-muted">
+      <DishFilters />
+    </nav>
   )
 }

@@ -29,6 +29,13 @@ export const debugCommands = {
   'debug-look-like-mac': lookLike('mac', 'macOS'),
   'debug-look-like-windows': lookLike('windows', 'Windows'),
   'debug-look-like-linux': lookLike('linux', 'Linux'),
+  'debug-fill-sink': {
+    label: 'Fill the Sink',
+    group: 'Developer',
+    run: async () => {
+      await commands.debugSeedDishes()
+    },
+  },
   'debug-crash-panel': {
     label: 'Crash the Main Area',
     group: 'Developer',

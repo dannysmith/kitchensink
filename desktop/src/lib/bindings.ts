@@ -17,6 +17,10 @@ export const commands = {
 	quit: (options?: InvokeOptions) => __TAURI_INVOKE<void>("quit", undefined, options),
 	/** The page's answer to `QuitRequested`: whether to quit. Without one, it quits now */
 	answerQuit: (quit: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("answer_quit", { quit }, options),
+	listDishes: (options?: InvokeOptions) => __TAURI_INVOKE<Dish[]>("list_dishes", undefined, options),
+	addDish: (text: string, options?: InvokeOptions) => __TAURI_INVOKE<Dish>("add_dish", { text }, options),
+	setDishDone: (id: string, done: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dish_done", { id, done }, options),
+	deleteDish: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_dish", { id }, options),
 	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<LoadedSettings>("get_settings", undefined, options),
 	/** Shows the folder the settings are in, in Finder or its equivalent */
 	openSettingsFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_settings_folder", undefined, options),
@@ -35,10 +39,13 @@ export const commands = {
 	debugPanic: (options?: InvokeOptions) => __TAURI_INVOKE<void>("debug_panic", undefined, options),
 	/** Shows a toast that nothing in the front end asked for. */
 	debugToast: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_toast", undefined, options),
+	/** Puts the sink in a known state, for agents and screenshots */
+	debugSeedDishes: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_seed_dishes", undefined, options),
 };
 
 /** Events */
 export const events = {
+	dishesChanged: makeEvent<DishesChanged, DishesChanged>("dishes-changed"),
 	quitRequested: makeEvent<QuitRequested, QuitRequested>("quit-requested"),
 	settingsChanged: makeEvent<SettingsChanged, SettingsChanged>("settings-changed"),
 	showToast: makeEvent<ShowToast, ShowToast>("show-toast"),
@@ -94,6 +101,20 @@ export type AppError = {
 };
 
 export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
+/**  A line of text that's been dropped into the sink */
+export type Dish = {
+	id: string,
+	text: string,
+	/**  In seconds since 1970 */
+	createdAt: number,
+	done: boolean,
+	/**  Which product it was dropped in from */
+	via: string,
+};
+
+/**  The dishes changed, so any list of them has to be read again. Sent to every window. */
+export type DishesChanged = null;
 
 /**
  *  What went wrong, for a front end that does something different about each. Add a
@@ -197,6 +218,10 @@ export type MockCommandHandlers = {
     showWindow: () => null | Promise<null>,
     quit: () => void | Promise<void>,
     answerQuit: (args: { quit: boolean }) => void | Promise<void>,
+    listDishes: () => Dish[] | Promise<Dish[]>,
+    addDish: (args: { text: string }) => Dish | Promise<Dish>,
+    setDishDone: (args: { id: string; done: boolean }) => null | Promise<null>,
+    deleteDish: (args: { id: string }) => null | Promise<null>,
     getSettings: () => LoadedSettings | Promise<LoadedSettings>,
     openSettingsFolder: () => null | Promise<null>,
     saveSettings: (args: { settings: Settings }) => null | Promise<null>,
@@ -204,6 +229,7 @@ export type MockCommandHandlers = {
     debugLookLike: (args: { platform: string }) => null | Promise<null>,
     debugPanic: () => void | Promise<void>,
     debugToast: () => null | Promise<null>,
+    debugSeedDishes: () => null | Promise<null>,
 };
 
 /**
@@ -293,6 +319,10 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
             case "show_window": calls.push({ command: "showWindow", args }); return mockCommandHandler(mockHandlers.showWindow, "show_window", args);
             case "quit": calls.push({ command: "quit", args }); return mockCommandHandler(mockHandlers.quit, "quit", args);
             case "answer_quit": calls.push({ command: "answerQuit", args }); return mockCommandHandler(mockHandlers.answerQuit, "answer_quit", args);
+            case "list_dishes": calls.push({ command: "listDishes", args }); return mockCommandHandler(mockHandlers.listDishes, "list_dishes", args);
+            case "add_dish": calls.push({ command: "addDish", args }); return mockCommandHandler(mockHandlers.addDish, "add_dish", args);
+            case "set_dish_done": calls.push({ command: "setDishDone", args }); return mockCommandHandler(mockHandlers.setDishDone, "set_dish_done", args);
+            case "delete_dish": calls.push({ command: "deleteDish", args }); return mockCommandHandler(mockHandlers.deleteDish, "delete_dish", args);
             case "get_settings": calls.push({ command: "getSettings", args }); return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);
             case "open_settings_folder": calls.push({ command: "openSettingsFolder", args }); return mockCommandHandler(mockHandlers.openSettingsFolder, "open_settings_folder", args);
             case "save_settings": calls.push({ command: "saveSettings", args }); return mockCommandHandler(mockHandlers.saveSettings, "save_settings", args);
@@ -300,6 +330,7 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
             case "debug_look_like": calls.push({ command: "debugLookLike", args }); return mockCommandHandler(mockHandlers.debugLookLike, "debug_look_like", args);
             case "debug_panic": calls.push({ command: "debugPanic", args }); return mockCommandHandler(mockHandlers.debugPanic, "debug_panic", args);
             case "debug_toast": calls.push({ command: "debugToast", args }); return mockCommandHandler(mockHandlers.debugToast, "debug_toast", args);
+            case "debug_seed_dishes": calls.push({ command: "debugSeedDishes", args }); return mockCommandHandler(mockHandlers.debugSeedDishes, "debug_seed_dishes", args);
             default:
                 calls.push({ command: cmd, args });
                 throw new Error(`No mock handler registered for command '${cmd}'`);

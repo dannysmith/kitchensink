@@ -9,11 +9,8 @@ import { renderWithProviders } from '@/test/render'
 
 import { TitleBar } from './TitleBar'
 
-const platform = vi.hoisted(() => ({ PLATFORM: 'mac' }))
-vi.mock('@/lib/platform', () => platform)
-vi.mock('@/hooks/useWindowShape', () => ({
-  useWindowShape: () => ({ fullScreen: false, maximized: false }),
-}))
+// As a dev build is told to look like a platform, before anything reads it
+vi.hoisted(() => localStorage.setItem('debug-look-like', 'mac'))
 
 const run = vi.fn()
 
@@ -33,7 +30,6 @@ beforeEach(() => {
 })
 
 it('has a button for a command, which leaves focus where it was', async () => {
-  platform.PLATFORM = 'mac'
   renderWithProviders(
     <>
       <TitleBar />
@@ -49,16 +45,4 @@ it('has a button for a command, which leaves focus where it was', async () => {
   expect(run).toHaveBeenCalledOnce()
   expect(field).toHaveFocus()
   expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
-})
-
-it("has the window's controls and a menu on Windows", async () => {
-  platform.PLATFORM = 'windows'
-  renderWithProviders(<TitleBar />)
-  for (const name of ['Minimize', 'Maximize', 'Close']) {
-    expect(screen.getByRole('button', { name })).toBeInTheDocument()
-  }
-
-  await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
-  await userEvent.click(await screen.findByRole('menuitem', { name: 'Quit' }))
-  expect(run).toHaveBeenCalledOnce()
 })

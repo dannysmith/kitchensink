@@ -1,6 +1,7 @@
 import type { HotkeyChord } from '@tanstack/react-hotkeys'
 import type { LucideIcon } from 'lucide-react'
 
+import { COMMAND_GROUPS, type CommandGroup } from '@/config/command-groups'
 import { findCommand } from '@/stores/commandStore'
 
 import { toastError } from './toast'
@@ -9,13 +10,18 @@ import { toastError } from './toast'
  * Something the user can do. The palette, the shortcuts, the native menu, buttons and
  * agents all work from the same one. `docs/developer/commands.md` has how to add one.
  */
-interface CommandDefinition {
+export interface CommandDefinition {
   /** In title case, as it's shown in the menu bar next to macOS's own */
   label: string
   /** The heading it's under in the palette and the list of shortcuts */
-  group: 'View' | 'Theme' | 'Help' | 'Developer'
+  group: CommandGroup
   icon?: LucideIcon
   shortcut?: HotkeyChord
+  /**
+   * If false, its shortcut is left to a text field that has focus. For one that means
+   * something there, such as ⌘⌫. Shortcuts without ⌘ or Ctrl always are
+   */
+  whileTyping?: boolean
   /** Other words to find it by */
   keywords?: string
   /** If false, the menu greys it out, the palette hides it, and its shortcut does nothing */
@@ -49,10 +55,12 @@ export async function runCommandById(id: string) {
   if (command) await runCommand(command)
 }
 
-/** Puts commands under their headings, in the order each heading first comes up. */
+/** Puts commands under their headings, leaving out any with nothing under them. */
 export function groupCommands(commands: Command[]) {
-  const groups = Map.groupBy(commands, command => command.group)
-  return [...groups].map(([value, items]) => ({ value, items }))
+  return COMMAND_GROUPS.map(value => ({
+    value,
+    items: commands.filter(({ group }) => group === value),
+  })).filter(({ items }) => items.length > 0)
 }
 
 /** Whether every word of a search is somewhere in the command, in any order. */

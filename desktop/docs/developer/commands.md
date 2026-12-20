@@ -27,6 +27,10 @@ Its label, and whether it's enabled or ticked, are values and not functions. The
 
 **If it's only for something on screen,** call `useCommands({ … })` in that component. The commands go when the component does.
 
+**If it's about an item,** write a function that makes them from the item, as `dishCommands` does. The list registers them for whichever's selected, so the palette and the shortcuts act on that one, and its right-click menu and its panel use them too.
+
+The palette lists commands under headings in the order `config/command-groups.ts` has them. What's about the selected item comes first.
+
 Either way:
 
 - **Write the label in title case,** because the menu bar shows it next to macOS's own.
@@ -40,7 +44,7 @@ It's then in the palette, the list of shortcuts and `bun run app run-command --l
 
 TanStack Hotkeys matches them and knows how to write them on each platform. `Mod` is ⌘ on a Mac and Ctrl elsewhere. Show one with `<Shortcut keys="Mod+1" />`.
 
-**Those with ⌘ or Ctrl work while the user is typing,** and any others don't. Don't use one that means something in a text field, such as ⌘A or ⌘↑.
+**Those with ⌘ or Ctrl work while the user is typing,** and any others don't. If one means something in a text field, such as ⌘⌫, give its command `whileTyping: false`, and the text field keeps it.
 
 **Each is in the menu and in the page, but only runs once.** WebKit offers a key to the page first, and the menu only gets it if the page didn't want it.
 

@@ -4,4 +4,5 @@
  */
 export const queryKeys = {
   appVersion: ['app-version'],
+  dishes: ['dishes'],
 } as const

@@ -2,6 +2,8 @@ import type { PredefinedMenuItemOptions } from '@tauri-apps/api/menu'
 
 import type { AppCommandId } from '@/hooks/useAppCommands'
 
+import { panelCommandId, RIGHT_PANELS } from './right-panels'
+
 /** The system's own items, such as Copy and Quit, which work by themselves. */
 export type SystemItem =
   | Extract<PredefinedMenuItemOptions['item'], string>
@@ -22,6 +24,7 @@ const VIEW: AppCommandId[] = [
   'command-palette',
   'toggle-left-sidebar',
   'toggle-right-sidebar',
+  ...RIGHT_PANELS.map(({ id }) => panelCommandId(id)),
 ]
 const THEME: AppCommandId[] = ['theme-system', 'theme-light', 'theme-dark']
 const HELP: AppCommandId[] = ['open-website', 'keyboard-shortcuts']
@@ -44,7 +47,7 @@ export const MAC_MENU: Submenu[] = [
       'Quit',
     ],
   },
-  { label: 'File', items: ['CloseWindow'] },
+  { label: 'File', items: ['new-dish', 'Separator', 'CloseWindow'] },
   EDIT,
   {
     label: 'View',
@@ -59,7 +62,7 @@ export const MAC_MENU: Submenu[] = [
 
 /** Without the system's items that only a Mac has. They'd be there, but grey. */
 export const LINUX_MENU: Submenu[] = [
-  { label: 'File', items: ['quit'] },
+  { label: 'File', items: ['new-dish', 'Separator', 'quit'] },
   { ...EDIT, items: [...EDIT.items, 'Separator', 'settings'] },
   {
     label: 'View',
@@ -73,6 +76,7 @@ export const LINUX_MENU: Submenu[] = [
 
 /** In the title bar, as one menu with a line between groups. */
 export const WINDOWS_MENU: AppCommandId[][] = [
+  ['new-dish'],
   [...VIEW, 'toggle-full-screen'],
   THEME,
   [...HELP, 'open-log-folder'],

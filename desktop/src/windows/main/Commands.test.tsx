@@ -11,8 +11,6 @@ import { renderWithProviders } from '@/test/render'
 import { Commands } from './Commands'
 import { Dialogs } from './Dialogs'
 
-vi.mock('@/lib/menu', () => ({ connectMenu: () => () => {} }))
-
 const renderWindow = () =>
   renderWithProviders(
     <>

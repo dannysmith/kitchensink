@@ -12,7 +12,12 @@ import {
 import { LINUX_MENU, MAC_MENU, type SystemItem } from '@/config/menu'
 import { findCommand, useCommandStore } from '@/stores/commandStore'
 
-import { type Command, runCommandById } from './commands'
+import {
+  type Command,
+  type CommandDefinitions,
+  runCommand,
+  runCommandById,
+} from './commands'
 import { logCaught } from './log-uncaught'
 
 /** A command's menu item, and how it looks now. */
@@ -75,23 +80,26 @@ async function build() {
 }
 
 async function commandItem(command: Command) {
-  const { id, label, shortcut, enabled = true, checked } = command
+  const { id, label, enabled = true, checked } = command
+  const item = await newItem(command, () => void clicked(id))
+  commandItems.set(id, { item, label, enabled, checked })
+  return item
+}
+
+/** An item for a command, for any native menu. */
+function newItem(command: Command, action: () => void) {
+  const { label, shortcut, enabled = true, checked } = command
   // No id, so that Tauri makes one up. It has one click handler for each id, so another
   // menu with the same command in it would take this item's away when it closed
   const options = {
     text: label,
     enabled,
-    ...(shortcut && {
-      accelerator: shortcut.replace('Mod', 'CmdOrCtrl'),
-    }),
-    action: () => void clicked(id),
+    ...(shortcut && { accelerator: shortcut.replace('Mod', 'CmdOrCtrl') }),
+    action,
   }
-  const item =
-    checked === undefined
-      ? await MenuItem.new(options)
-      : await CheckMenuItem.new({ ...options, checked })
-  commandItems.set(id, { item, label, enabled, checked })
-  return item
+  return checked === undefined
+    ? MenuItem.new(options)
+    : CheckMenuItem.new({ ...options, checked })
 }
 
 async function systemItem(item: SystemItem) {
@@ -139,4 +147,23 @@ async function clicked(id: string) {
 
   await runCommandById(id)
   await sync()
+}
+
+let contextMenu: Menu | undefined
+
+/** Opens a native menu of commands where the mouse is. */
+export async function showContextMenu(definitions: CommandDefinitions) {
+  // The last one isn't freed until now, because a click reaches its command only after
+  // the menu has closed
+  void contextMenu?.close()
+
+  const commands = Object.entries(definitions).map(([id, definition]) => ({
+    id,
+    ...definition,
+  }))
+  const items = await Promise.all(
+    commands.map(command => newItem(command, () => void runCommand(command)))
+  )
+  contextMenu = await Menu.new({ items })
+  await contextMenu.popup()
 }

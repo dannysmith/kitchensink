@@ -9,13 +9,20 @@ import {
   MoonIcon,
   PanelLeftIcon,
   PanelRightIcon,
+  PlusIcon,
   ScrollTextIcon,
   SettingsIcon,
   SunIcon,
 } from 'lucide-react'
 
 import { commands, type Theme } from '@/lib/bindings'
-import type { CommandDefinitions } from '@/lib/commands'
+import {
+  panelCommandId,
+  RIGHT_PANELS,
+  type RightPanelId,
+} from '@/config/right-panels'
+import type { CommandDefinition, CommandDefinitions } from '@/lib/commands'
+import { ADD_DISH_ID } from '@/lib/dishes'
 import { PLATFORM } from '@/lib/platform'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useUiStore } from '@/stores/uiStore'
@@ -28,12 +35,21 @@ import { useUiStore } from '@/stores/uiStore'
 export function useAppCommands() {
   const sidebars = useUiStore(state => state.sidebars)
   const dialog = useUiStore(state => state.dialog)
+  const rightPanel = useUiStore(state => state.rightPanel)
   const theme = useSettingsStore(state => state.settings.theme)
 
   const setTheme = (theme: Theme) =>
     useSettingsStore.getState().change({ theme })
 
   return {
+    'new-dish': {
+      label: 'New Dish',
+      group: 'Dish',
+      icon: PlusIcon,
+      shortcut: 'Mod+N',
+      keywords: 'add create',
+      run: () => document.getElementById(ADD_DISH_ID)?.focus(),
+    },
     'command-palette': {
       label: 'Command Palette',
       group: 'View',
@@ -56,10 +72,10 @@ export function useAppCommands() {
       label: sidebars.right ? 'Hide Right Sidebar' : 'Show Right Sidebar',
       group: 'View',
       icon: PanelRightIcon,
-      shortcut: 'Mod+2',
       keywords: 'toggle panel',
       run: () => useUiStore.getState().toggleSidebar('right'),
     },
+    ...panelCommands(sidebars.right ? rightPanel : null),
     'toggle-full-screen': {
       label: 'Toggle Full Screen',
       group: 'View',
@@ -147,6 +163,25 @@ export function useAppCommands() {
       },
     },
   } satisfies CommandDefinitions
+}
+
+/** A command for each of the right sidebar's panels. */
+function panelCommands(showing: RightPanelId | null) {
+  const commands = RIGHT_PANELS.map(({ id, label, icon, shortcut }) => [
+    panelCommandId(id),
+    {
+      label: `${id === showing ? 'Hide' : 'Show'} ${label} Panel`,
+      group: 'View',
+      icon,
+      shortcut,
+      keywords: 'toggle sidebar',
+      run: () => useUiStore.getState().toggleRightPanel(id),
+    } satisfies CommandDefinition,
+  ])
+  return Object.fromEntries(commands) as Record<
+    ReturnType<typeof panelCommandId>,
+    CommandDefinition
+  >
 }
 
 export type AppCommandId = keyof ReturnType<typeof useAppCommands>

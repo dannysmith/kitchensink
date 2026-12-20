@@ -207,6 +207,10 @@ export const pageApi = {
     const init = keyEventInit(combo, navigator.userAgent.includes('Mac'))
     const el = document.activeElement ?? document.body
     const handled = !el.dispatchEvent(new KeyboardEvent('keydown', init))
+    // Only a real Enter submits a form by itself
+    if (init.key === 'Enter' && !handled && el instanceof HTMLInputElement) {
+      el.form?.requestSubmit()
+    }
     el.dispatchEvent(new KeyboardEvent('keyup', init))
     await pageApi.idle()
     return { target: describe(el), handled }

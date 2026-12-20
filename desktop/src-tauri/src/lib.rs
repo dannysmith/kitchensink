@@ -4,6 +4,7 @@ mod bindings;
 mod commands;
 #[cfg(debug_assertions)]
 mod dev_identity;
+mod dishes;
 mod error;
 mod events;
 mod files;
@@ -49,6 +50,7 @@ pub fn run() {
             let settings = SettingsFile::open(app.path().app_config_dir()?.join("settings.json"));
             settings::apply(app.handle(), &settings.get().settings);
             app.manage(settings);
+            app.manage(dishes::Sink::default());
 
             main_window::create(app)?;
             #[cfg(target_os = "macos")]

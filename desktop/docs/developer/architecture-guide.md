@@ -28,6 +28,7 @@ Rust, in `src-tauri/src/`:
 | --------------- | -------------------------------------------------------------------------- |
 | `lib.rs`        | Starts the app. Nothing else                                               |
 | `commands/`     | What the front end can call, with a file for each area                     |
+| `dishes.rs`     | The example's dishes, kept in memory                                       |
 | `main_window.rs` | Makes the main window, and says what closing it does                      |
 | `window_state.rs` | Remembers its size and position                                          |
 | `quit.rs`       | Has quitting wait for the page. See `cross-platform.md`                    |
@@ -82,13 +83,19 @@ Settings are the exception. They come from Rust but live in a store, because a c
 
 **Windows share nothing.** Each has its own stores and its own cache. Anything two windows need is held by Rust, which tells them when it changes, as it does with settings.
 
-**Hide panels, don't unmount them.** A panel that's unmounted loses its scroll position and whatever was being typed in it. `useSidebarPanel` collapses the sidebars to no width.
+**Hide panels, don't unmount them.** A panel that's unmounted loses its scroll position and whatever was being typed in it. `useSidebarPanel` collapses the sidebars to no width. The right sidebar's panels stay mounted in React's `Activity`, which stops their effects while they can't be seen, so they do no work.
 
 ## Data from Rust
 
-Anything read from Rust goes through TanStack Query, with a hook for each query in `hooks/queries/` and every key in `lib/query-keys.ts`. `useAppVersionQuery` is the one to copy.
+Anything read from Rust goes through TanStack Query, with a hook for each query in `hooks/queries/` and every key in `lib/query-keys.ts`. `useDishesQuery` is the one to copy.
 
 The defaults in `lib/query-client.ts` suit an app reading from its own machine. Data stays fresh until something invalidates it, and a failed command isn't tried again. A query that reads from the network should set its own.
+
+**Rust says when data has changed, and every window reads it again.** A command that changes something sends an event, such as `DishesChanged`, to every window, and `connectQueries` in `lib/query-client.ts` invalidates the queries it affects. So nothing that changes data has to invalidate anything itself, and a change made in one window shows in the others.
+
+**Changing something** from a component is a mutation, with a hook in `hooks/mutations/`, when the component needs to know it's under way or how it went. Give it `meta: { failure: "Couldn't …" }`, and if it fails the user's told, with nothing else to write. A command in the palette or a menu can call Rust directly, because `runCommand` does the telling.
+
+**A query that has to work for its part of the window to make sense** sets `throwOnError`. If it fails, the nearest error boundary shows the error screen, and Try again reads it again.
 
 ## What a window may do
 

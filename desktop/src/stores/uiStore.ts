@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 
+import type { RightPanelId } from '@/config/right-panels'
+
 export type Side = 'left' | 'right'
 
 /** The window's own dialogs. There's only ever one open */
@@ -9,6 +11,8 @@ interface UiState {
   /** Which sidebars are showing */
   sidebars: Record<Side, boolean>
   dialog: Dialog | null
+  /** Which of the right sidebar's panels is showing, or would be if it were open */
+  rightPanel: RightPanelId
 }
 
 interface UiActions {
@@ -16,12 +20,16 @@ interface UiActions {
   toggleSidebar: (side: Side) => void
   /** Opens a dialog in place of any other, or with `null`, closes it */
   showDialog: (dialog: Dialog | null) => void
+  showRightPanel: (panel: RightPanelId) => void
+  /** Shows a panel, or if it's already showing, hides the sidebar */
+  toggleRightPanel: (panel: RightPanelId) => void
 }
 
 /** What's showing in the main window. */
 export const useUiStore = create<UiState & UiActions>((set, get) => ({
   sidebars: { left: true, right: true },
   dialog: null,
+  rightPanel: 'dish',
 
   showSidebar(side, show) {
     set(state => ({ sidebars: { ...state.sidebars, [side]: show } }))
@@ -31,5 +39,14 @@ export const useUiStore = create<UiState & UiActions>((set, get) => ({
   },
   showDialog(dialog) {
     set({ dialog })
+  },
+  showRightPanel(rightPanel) {
+    set({ rightPanel })
+    get().showSidebar('right', true)
+  },
+  toggleRightPanel(panel) {
+    const { sidebars, rightPanel, showSidebar, showRightPanel } = get()
+    if (sidebars.right && rightPanel === panel) showSidebar('right', false)
+    else showRightPanel(panel)
   },
 }))

@@ -5,4 +5,5 @@
 pub mod app;
 #[cfg(debug_assertions)]
 pub mod debug;
+pub mod dishes;
 pub mod settings;

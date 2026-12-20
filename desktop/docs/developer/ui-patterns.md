@@ -8,9 +8,11 @@ The styleguide shows every component below in each of its states (`styling.md` s
 | ---------------------- | --------------------------------------------------------------------- |
 | `components/ui/`       | shadcn's components, in kebab-case files, close to how shadcn has them |
 | `components/settings/` | The settings dialog, its panes, and the rows and inputs they're made of |
-| `components/controls/` | Our own controls: `FolderPicker`, `IconButton`, `IconTabsList`, `Shortcut`, `TagInput` |
+| `components/controls/` | Our own controls: `FolderPicker`, `IconButton`, `IconTabsList`, `SelectList`, `Shortcut`, `TagInput` |
 | `components/commands/` | The command palette and the list of shortcuts                         |
-| `components/form/`     | What goes round a control in a form                                   |
+| `components/form/`     | What goes round a control in a form, and `ExampleForm`, which has every kind of field |
+| `components/sidebar/`  | Sections and rows for a sidebar                                       |
+| `components/dishes/`   | The example. Take it out with `lib/dishes.ts`, `dishStore` and `dishes.rs` |
 | `components/errors/`   | Error boundaries, and what they show                                  |
 | `components/<feature>/`| Everything else, by feature                                           |
 
@@ -66,6 +68,13 @@ Some have changes that adding them again would lose:
 `SettingGroup` and `SettingRow` do the same for settings, with the control at the end of the row, or under the label where it's narrow.
 
 **A setting is saved as soon as it's changed,** so there's no Save button. For one that's typed, use `SettingInput` or `SettingNumber`. They save once, on Enter or when the user leaves the field, and also if the dialog closes or the app quits first. `useDraft` is how, for any other control that needs it.
+
+## The main window
+
+- **The left sidebar** is made of `SidebarSection`s of `SidebarRow`s, each with an icon, a label, a count and whether it's selected.
+- **A list in the main area** is a `SelectList`. The arrow keys, Home and End move the selection, and when the selected item goes, the one that takes its place is selected. A control in an item is for the mouse only, so anything it does has to be a command too.
+- **The right sidebar's panels** are listed in `config/right-panels.ts`, which gives each a tab, a command, a shortcut and a menu item. What each shows is in `windows/main/RightSidebar.tsx`. Pressing a panel's shortcut shows it, and pressing it again hides the sidebar.
+- **Right-click menus are native.** `showContextMenu` from `@/lib/menu` makes one from commands, so the same ones are in the palette. Right-clicking an item selects it first. Agents can't close a native menu, so they mustn't open one.
 
 ## Telling the user something
 

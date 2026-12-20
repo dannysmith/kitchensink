@@ -7,11 +7,25 @@ import type { StateCreator } from 'zustand'
 import { mockCommands } from '@/lib/bindings'
 import { queryClient } from '@/lib/query-client'
 
+import { nativeWindow, resetNative } from './native'
+
 // Logs go nowhere. A test can check them with `expect(logError)`
 vi.mock('@tauri-apps/plugin-log', () => {
   const log = () => vi.fn(() => Promise.resolve())
   return { debug: log(), info: log(), warn: log(), error: log() }
 })
+
+// Nothing native opens. See `native.ts`
+vi.mock(
+  '@tauri-apps/api/menu',
+  async () => (await import('./native')).menuModule
+)
+vi.mock('@tauri-apps/api/app', async () => (await import('./native')).appModule)
+vi.mock('@tauri-apps/api/window', () => ({
+  getCurrentWindow: () => nativeWindow,
+}))
+// jsdom lays nothing out, so it can't scroll
+Element.prototype.scrollIntoView = () => {}
 
 // Every store goes back to how it started after each test
 const resetStores = vi.hoisted(() => new Set<() => void>())
@@ -36,6 +50,7 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup()
   queryClient.clear()
+  resetNative()
   for (const reset of resetStores) reset()
   // Components stop listening to Rust's events a moment after they're removed, and the
   // fake has to still be there
