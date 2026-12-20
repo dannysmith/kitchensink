@@ -31,7 +31,7 @@ import {
   readCrashes,
   readLogs,
 } from '../logs'
-import { takeShots } from '../shots'
+import { type ShotOptions, takeShots } from '../shots'
 
 const TARGET_HELP = '@<number from tree>, a CSS selector, or --text=<label>'
 const TEXT_OPTION = { text: 'find it by its label' }
@@ -61,6 +61,22 @@ function parseSize(value: string | undefined): [number, number] {
   const match = /^(\d+)x(\d+)$/.exec(value ?? '')
   if (!match) throw new CliError('A size is like 1200x800')
   return [Number(match[1]), Number(match[2])]
+}
+
+const SHOT_OPTIONS = {
+  theme: 'only light, or only dark',
+  size: 'resize to <width>x<height> for it',
+  out: 'the folder, if not docs/tasks-todo/temporary',
+}
+
+function parseShotOptions(flags: Flags): ShotOptions {
+  const theme = option(flags, 'theme')
+  const size = option(flags, 'size')
+  return {
+    themes: theme ? [theme] : ['light', 'dark'],
+    size: size ? parseSize(size) : undefined,
+    out: option(flags, 'out') ?? devApp.temporary,
+  }
 }
 
 /** The element a command was given, and the params after it. */
@@ -119,19 +135,38 @@ export const general: Group[] = [
       {
         usage: 'shot [name]',
         help: 'Pictures of the window in light and dark',
-        options: {
-          theme: 'only light, or only dark',
-          size: 'resize to <width>x<height> for it',
-          out: 'the folder, if not docs/tasks-todo/temporary',
-        },
-        async run([name = 'app'], flags) {
-          const theme = option(flags, 'theme')
-          const size = option(flags, 'size')
-          await takeShots(name, {
-            themes: theme ? [theme] : ['light', 'dark'],
-            size: size ? parseSize(size) : undefined,
-            out: option(flags, 'out') ?? devApp.temporary,
-          })
+        options: SHOT_OPTIONS,
+        run: ([name = 'app'], flags) =>
+          takeShots(name, parseShotOptions(flags)),
+      },
+      {
+        usage: 'styleguide [section…]',
+        help: 'Pictures of every section of the styleguide, or of some, then back\nto the app',
+        options: SHOT_OPTIONS,
+        switches: { list: 'only list the sections' },
+        async run(wanted, flags) {
+          await navigate({ url: '/styleguide.html' })
+          try {
+            const sections = (await evaluate(
+              "return [...document.querySelectorAll('[data-section]')].map(a => a.dataset.section)"
+            )) as string[]
+            if (flags.list) {
+              print(sections.join('\n'))
+              return
+            }
+            const missing = wanted.filter(id => !sections.includes(id))
+            if (missing.length) {
+              throw new CliError(
+                `There's no ${missing.join(' or ')}. There is: ${sections.join(', ')}`
+              )
+            }
+            for (const id of wanted.length ? wanted : sections) {
+              await navigate({ url: `/styleguide.html?section=${id}` })
+              await takeShots(`styleguide-${id}`, parseShotOptions(flags))
+            }
+          } finally {
+            await navigate({ url: '/' })
+          }
         },
       },
     ],
@@ -198,6 +233,18 @@ export const general: Group[] = [
         },
       }),
 
+      {
+        usage: 'theme <name>',
+        help: 'Make it light or dark, or system to follow the Mac',
+        async run([theme]) {
+          if (!theme || !['light', 'dark', 'system'].includes(theme)) {
+            throw new CliError('A theme is light, dark or system')
+          }
+          await call('POST /window', { theme })
+          if (theme !== 'system') await callPage('waitForTheme', theme)
+          print(`The theme is ${theme}`)
+        },
+      },
       changes({
         usage: 'reload',
         help: 'Reload the page',

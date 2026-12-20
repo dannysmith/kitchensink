@@ -24,9 +24,15 @@ export default defineConfig({
     watch: { ignored: ['**/src-tauri/**'] },
   },
 
+  // The oldest webview the app runs in, which is the one macOS 12 can have. Without it,
+  // Vite rewrites the CSS for older ones, and a release would differ from dev
+  build: { target: 'safari17.5' },
+
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Vitest empties every other stylesheet, which nothing here needs
+    css: { include: /\.css\?raw$/ },
     // A mock's calls and stubs don't carry over to the next test
     mockReset: true,
   },

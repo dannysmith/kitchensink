@@ -1,0 +1,122 @@
+/* Everything about how the app looks that someone might want to change. Each value is
+   here once, and the rest of the CSS and every component reads it from here. A theme
+   only has to set some of these again.
+
+   light-dark() picks a value by the theme the window is in, which Tauri passes on to
+   the page. Nothing in the page switches it.
+
+   The styleguide makes its page from this file. A comment with three stars starts a
+   group, and a comment above a token says what it's for. */
+
+@layer theme {
+  :root {
+    color-scheme: light dark;
+
+    /*** Base colours ***/
+    /* Behind everything */
+    --background: light-dark(oklch(1 0 0), oklch(0.1815 0 0));
+    /* Text */
+    --foreground: light-dark(oklch(0.2156 0 0), oklch(0.9234 0 0));
+    /* Something switched on, such as a toggle in the title bar */
+    --active: light-dark(oklch(0.53 0.17 255), oklch(0.72 0.13 250));
+
+    /*** Status ***/
+    /* Errors, and anything that can't be undone */
+    --destructive: light-dark(oklch(0.56 0.215 27.3), oklch(0.704 0.191 22.2));
+    --warning: light-dark(oklch(0.54 0.12 65), oklch(0.8 0.14 75));
+    --success: light-dark(oklch(0.52 0.13 150), oklch(0.78 0.14 150));
+
+    /*** Strengths ***/
+    /* How much text colour is mixed into the background, for the greys below */
+    --line-strength: 10%;
+    --fill-strength: 4%;
+    --hover-strength: 6%;
+
+    /*** Greys, mixed from the base colours ***/
+    --border: color-mix(
+      in oklab,
+      var(--foreground) var(--line-strength),
+      var(--background)
+    );
+    /* The edge of a field */
+    --input: var(--border);
+    /* A quiet fill */
+    --muted: color-mix(
+      in oklab,
+      var(--foreground) var(--fill-strength),
+      var(--background)
+    );
+    /* A row that's hovered or selected */
+    --accent: color-mix(
+      in oklab,
+      var(--foreground) var(--hover-strength),
+      var(--background)
+    );
+    /* Secondary text */
+    --muted-foreground: color-mix(
+      in oklab,
+      var(--foreground) 62%,
+      var(--background)
+    );
+    /* Buttons with only an icon */
+    --icon: color-mix(in oklab, var(--foreground) 82%, var(--background));
+    /* Around what has keyboard focus */
+    --ring: var(--icon);
+
+    /*** Raised surfaces ***/
+    --card: light-dark(
+      var(--background),
+      color-mix(in oklab, var(--foreground) 3%, var(--background))
+    );
+    /* Menus, popovers and dialogs */
+    --popover: var(--card);
+    /* Dims the window behind a dialog */
+    --overlay: light-dark(oklch(0 0 0 / 0.4), oklch(0 0 0 / 0.6));
+    /* What shadows are made of */
+    --shade: light-dark(oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.35));
+
+    /*** Pairs that shadcn's components expect ***/
+    --primary: var(--foreground);
+    --primary-foreground: var(--background);
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
+    --accent-foreground: var(--foreground);
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+
+    /*** Type ***/
+    --font-ui:
+      -apple-system, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+    --font-code: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    /* 1rem. Nearly everything is sized from it, so this makes the whole UI bigger */
+    --ui-size: 16px;
+
+    /*** Shape ***/
+    /* The other radii are worked out from this one */
+    --radius: 0.5rem;
+    /* The traffic lights are placed to match it, in tauri.conf.json */
+    --title-bar-height: 40px;
+
+    /*** Motion ***/
+    --motion-speed: 150ms;
+    --motion-curve: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* The same step looks smaller between dark colours */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --line-strength: 17%;
+      --fill-strength: 8%;
+      --hover-strength: 11%;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --line-strength: 55%;
+      --fill-strength: 12%;
+      --hover-strength: 20%;
+      --muted-foreground: var(--foreground);
+    }
+  }
+}

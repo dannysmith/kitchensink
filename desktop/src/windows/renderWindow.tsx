@@ -1,7 +1,7 @@
 import { type ErrorInfo, type ReactNode, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import '@/App.css'
+import '@/styles/index.css'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import { Providers } from '@/components/Providers'
 import { logCaught, logUncaughtErrors } from '@/lib/log-uncaught'

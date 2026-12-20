@@ -3,7 +3,7 @@ export function TitleBar() {
   return (
     <div
       data-tauri-drag-region
-      className="h-10 shrink-0 border-b bg-background"
+      className="h-title-bar shrink-0 border-b bg-background"
     />
   )
 }

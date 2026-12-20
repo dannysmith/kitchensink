@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
+  // styleguide.html loads it, which knip doesn't look in
+  "entry": ["src/styleguide/main.tsx!"],
   "ignoreIssues": {
     "src/components/ui/**": ["exports", "types"],
     "src/lib/bindings.ts": ["exports", "types"]

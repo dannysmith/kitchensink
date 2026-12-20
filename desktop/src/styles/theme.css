@@ -1,0 +1,55 @@
+/* Tells Tailwind about the tokens, so each one has utilities: bg-warning, text-icon.
+   There are no values in here, only names. */
+
+@theme inline {
+  /* Tailwind's own palette is taken out, so only the tokens work */
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-active: var(--active);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-icon: var(--icon);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-overlay: var(--overlay);
+  --color-shade: var(--shade);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Tailwind's shapes, in our colour */
+  --shadow-*: initial;
+  --shadow-xs: 0 1px 2px 0 var(--shade);
+  --shadow-sm: 0 1px 3px 0 var(--shade), 0 1px 2px -1px var(--shade);
+  --shadow-md: 0 4px 6px -1px var(--shade), 0 2px 4px -2px var(--shade);
+  --shadow-lg: 0 10px 15px -3px var(--shade), 0 4px 6px -4px var(--shade);
+  --shadow-xl: 0 20px 25px -5px var(--shade), 0 8px 10px -6px var(--shade);
+
+  --spacing-title-bar: var(--title-bar-height);
+
+  --default-transition-duration: var(--motion-speed);
+  --default-transition-timing-function: var(--motion-curve);
+}

@@ -5,13 +5,11 @@ message: |
   ❌ BAD: className="text-gray-500 dark:text-gray-400"
   ✅ GOOD: className="text-muted-foreground"
 
-  Tokens are defined once in src/App.css with light-dark(), so every colour
-  can be changed in one place for both themes.
+  Tailwind's palette is switched off, so the class would do nothing.
 severity: error
 language: tsx
 rule:
   kind: string_fragment
   regex: (^|[\s:!])(text|bg|border|ring|outline|fill|stroke|from|via|to|divide|placeholder|decoration|shadow|accent|caret)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white)\b
 note: |
-  If no token fits, add one to the colour block in src/App.css and register it
-  in @theme inline.
+  If no token fits, add one. See docs/developer/styling.md.

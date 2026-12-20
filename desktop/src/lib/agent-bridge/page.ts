@@ -49,14 +49,19 @@ export const pageApi = {
     document.head.append(style)
   },
 
+  /** Waits for the window's theme to reach the page, which takes a moment. */
+  async waitForTheme(theme: string) {
+    await waitUntil(() => pageTheme() === theme, 5000)
+    await pageApi.idle()
+  },
+
   /** What can be said about any page. */
   describePage() {
     const focused = document.activeElement
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches
     return {
       page: location.pathname + location.search,
       viewport: `${innerWidth}x${innerHeight}`,
-      theme: dark ? 'dark' : 'light',
+      theme: pageTheme(),
       focused:
         focused && focused !== document.body ? describe(focused) : 'nothing',
       dialogs: [...document.querySelectorAll(DIALOGS)].map(labelOf),
@@ -164,6 +169,9 @@ export const pageApi = {
     return { target: describe(el), handled }
   },
 }
+
+const pageTheme = () =>
+  matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 
 async function waitUntil(
   check: () => boolean | Promise<boolean>,

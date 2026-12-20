@@ -14,6 +14,8 @@ The front end, in `src/`:
 | `stores/`     | Zustand stores, one to a file                                                |
 | `lib/`        | TypeScript with no React in it. There's no `utils/`: this is it              |
 | `config/`     | Lists you edit to extend the app, with no logic in them                      |
+| `styles/`     | The CSS. See `styling.md`                                                    |
+| `styleguide/` | A page showing every token and shared component. Dev only                     |
 | `test/`       | What tests share. Tests themselves sit beside what they test                 |
 
 A folder is made when something first goes in it. Import across folders with `@/`, and within a folder with `./`.

@@ -30,7 +30,7 @@ export async function takeShots(
   try {
     for (const theme of themes) {
       await call('POST /window', { theme })
-      await callPage('idle')
+      await callPage('waitForTheme', theme)
       const file = path.resolve(
         out,
         `${name}-${theme}-${now.width}x${now.height}-${time}.png`

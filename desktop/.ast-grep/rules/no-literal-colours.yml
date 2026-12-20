@@ -1,0 +1,39 @@
+id: no-literal-colours
+message: |
+  Use a colour token, not a colour written out.
+
+  ❌ BAD: className="bg-[#f4f4f4]", style={{ color: 'oklch(0.5 0 0)' }}
+  ✅ GOOD: className="bg-muted", style={{ color: 'var(--muted-foreground)' }}
+
+  Colours are written out only in src/styles/tokens.css. Mixing tokens with
+  color-mix() is fine anywhere.
+severity: error
+language: tsx
+rule:
+  kind: string_fragment
+  regex: (^|[\s\[(:,])(#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|(rgba?|hsla?|oklch|oklab|lch|lab)\()
+---
+id: no-literal-colours-in-css
+message: |
+  Use a colour token, not a colour written out.
+
+  ❌ BAD: background: #f4f4f4;
+  ✅ GOOD: background: var(--muted);
+
+  Colours are written out only in src/styles/tokens.css. Mixing tokens with
+  color-mix() is fine anywhere.
+severity: error
+language: css
+files:
+  - 'src/**'
+ignores:
+  - 'src/styles/tokens.css'
+rule:
+  any:
+    - kind: color_value
+    - kind: call_expression
+      has:
+        kind: function_name
+        regex: ^(rgba?|hsla?|oklch|oklab|lch|lab|light-dark)$
+    - kind: plain_value
+      regex: ^(white|black|gray|grey|red|orange|yellow|green|blue|purple|pink|brown)$

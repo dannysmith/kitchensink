@@ -1,0 +1,86 @@
+/* What elements look like and how they behave before any class is added. Tailwind's
+   reset comes first. Most of this stops the webview behaving like a web page. */
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-size: var(--ui-size);
+  }
+
+  /* The window never scrolls or bounces, only what's inside it. `clip`, because code
+     can still scroll what's only `hidden` */
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: clip;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+
+    /* Text is only selectable where it's useful. `select-text` turns it on */
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='button']),
+  textarea,
+  [contenteditable='true'] {
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  a[href] {
+    cursor: pointer;
+  }
+
+  /* Dragging these would carry a ghost of them around, as on a web page */
+  a,
+  img {
+    -webkit-user-drag: none;
+  }
+
+  /* shadcn's components draw their own. WebKit would ignore the colour if the style
+     were left as `auto` */
+  :focus-visible {
+    outline: 3px solid color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+
+  ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  /* Popups still fade, but nothing moves. These are what tw-animate's classes set */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      --tw-enter-scale: 1 !important;
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
