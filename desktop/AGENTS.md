@@ -22,6 +22,7 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 - **Never edit `src/lib/bindings.ts`.** It's generated, and committed. _(cargo test)_
 - **Hooks go in `src/hooks/`, and `src/lib/` has no React in it.** _(ast-grep)_
 - **Select each value from a store,** and never destructure one. Outside rendering, read with `getState()`. _(ast-grep)_
+- **Anything the user can do is a command,** in `useAppCommands` or added with `useCommands`. Don't write a shortcut, a menu item or a palette entry any other way.
 - **Change settings through `settingsStore`,** which saves them. Rust has the defaults.
 - **Log with `@tauri-apps/plugin-log`,** never `console`. _(Oxlint)_
 - **A command that can fail returns `AppError`.** In the front end, use `toAppError` for what the user sees and `describeError` for the log.
@@ -55,6 +56,7 @@ In `docs/developer/`. Read the ones for what you're changing.
 
 - `architecture-guide.md`: where things go, how the two sides talk, where state lives, and how to add a command
 - `app-data.md`: settings, the file they're in, and how to add one
+- `commands.md`: commands, the palette, shortcuts and the native menu
 - `errors-and-logging.md`: where the log is, errors from Rust, and what happens to the ones nobody handles
 - `agent-tooling.md`: how `bun run app` works, and how to add a command to it
 - `styling.md`: tokens, light and dark, when to use plain CSS, and the styleguide

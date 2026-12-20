@@ -211,6 +211,17 @@ export const general: Group[] = [
           print(`${combo} went to ${target}, ${handled ? '' : 'not '}handled`)
         },
       }),
+      changes({
+        usage: 'run-command <id>',
+        help: "Run one of the app's commands, as the palette would",
+        switches: { list: 'list them all instead' },
+        async run([id], flags) {
+          if (flags.list) return print(await callPage('listCommands'))
+          if (!id) throw new CliError('Which command? --list has them all')
+          print(`Ran "${await callPage('runCommand', id)}"`)
+        },
+      }),
+
       {
         usage: 'resize <w>x<h>',
         help: 'Resize the window, in points',

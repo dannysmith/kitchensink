@@ -7,7 +7,8 @@ The styleguide shows every component below in each of its states (`styling.md` s
 | Folder                 | What's in it                                                          |
 | ---------------------- | --------------------------------------------------------------------- |
 | `components/ui/`       | shadcn's components, in kebab-case files, close to how shadcn has them |
-| `components/controls/` | Our own controls: `IconButton`, `IconTabsList`, `TagInput`            |
+| `components/controls/` | Our own controls: `IconButton`, `IconTabsList`, `Shortcut`, `TagInput` |
+| `components/commands/` | The command palette and the list of shortcuts                         |
 | `components/form/`     | What goes round a control in a form or in settings                    |
 | `components/errors/`   | Error boundaries, and what they show                                  |
 | `components/<feature>/`| Everything else, by feature                                           |

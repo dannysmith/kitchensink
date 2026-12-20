@@ -1,0 +1,59 @@
+# Commands
+
+Everything the user can do is a command, defined once. The palette, the keyboard shortcuts, the native menu, buttons and agents all work from the same list, so they can't disagree.
+
+```ts
+'toggle-left-sidebar': {
+  label: sidebars.left ? 'Hide Left Sidebar' : 'Show Left Sidebar',
+  group: 'View',
+  icon: PanelLeftIcon,
+  shortcut: 'Mod+1',
+  keywords: 'toggle panel',
+  run: () => useUiStore.getState().toggleSidebar('left'),
+},
+```
+
+`CommandDefinition` in `src/lib/commands.ts` says what each part is for.
+
+## A command is plain data
+
+Its label, and whether it's enabled or ticked, are values and not functions. They're worked out in a hook, from stores and queries read in the usual way, so when one changes React makes the list again and everything showing it follows. A function that looked in a store when it was called would leave the palette and the menu out of date.
+
+`run` is the exception. It's called later, so inside it read stores with `getState()`.
+
+## Adding one
+
+**If it's always there,** add it to `useAppCommands`. When it can't be used yet, give it `enabled: false`, so the menu can still show it.
+
+**If it's only for something on screen,** call `useCommands({ … })` in that component. The commands go when the component does.
+
+Either way:
+
+- **Write the label in title case,** because the menu bar shows it next to macOS's own.
+- **Say what it'll do,** as in "Hide Left Sidebar". Use `checked` for a choice between several, such as the theme.
+- **Return the promise if there is one.** If it fails, the user is told and the reason is logged, so a command doesn't need to handle its own errors.
+- **Add its id to `src/config/menu.ts`** if it belongs in the menu. Only those from `useAppCommands` can go there, which TypeScript checks.
+
+It's then in the palette, the list of shortcuts and `bun run app run-command --list` without doing anything else.
+
+## Shortcuts
+
+TanStack Hotkeys matches them and knows how to write them on each platform. `Mod` is ⌘ on a Mac and Ctrl elsewhere. Show one with `<Shortcut keys="Mod+1" />`.
+
+**Those with ⌘ or Ctrl work while the user is typing,** and any others don't. Don't use one that means something in a text field, such as ⌘A or ⌘↑.
+
+**Each is in the menu and in the page, but only runs once.** WebKit offers a key to the page first, and the menu only gets it if the page didn't want it.
+
+## The native menu
+
+`src/config/menu.ts` is the menu, in order. Ids in kebab case are commands, and names in capitals are the system's own items, such as Copy and Quit, which work by themselves.
+
+`src/lib/menu.ts` builds it once, and then changes only the items whose commands did. It's macOS's only.
+
+- **A click ticks or unticks an item by itself,** whatever the command then does. `menu.ts` puts it right afterwards.
+- **Never give a native menu item an id.** Tauri has one click handler for each id, so when a right-click menu with the same command in it closed, the menu bar's item would stop working.
+- **When the window has crashed its commands are gone,** so their items are grey.
+
+## Dev commands
+
+`src/lib/debug.ts` has commands that break the app on purpose, under Developer. A window's `dev.ts` adds them, so they aren't in a release build, and they still work when the window has crashed.

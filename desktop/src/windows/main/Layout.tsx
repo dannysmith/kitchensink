@@ -12,6 +12,7 @@ import { useRustToasts } from '@/hooks/useRustToasts'
 import { useSettingsProblem } from '@/hooks/useSettingsProblem'
 import { useSidebarPanel } from '@/hooks/useSidebarPanel'
 
+import { Commands } from './Commands'
 import { LeftSidebar } from './LeftSidebar'
 import { MainArea } from './MainArea'
 import { RightSidebar } from './RightSidebar'
@@ -35,6 +36,7 @@ export function Layout() {
     <div className="flex h-full flex-col">
       {import.meta.env.DEV && <CrashOn event="debug:crash-window" />}
       <Toaster />
+      <Commands />
       <TitleBar />
       <ResizablePanelGroup
         defaultLayout={defaultLayout}

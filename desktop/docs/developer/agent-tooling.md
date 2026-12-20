@@ -14,13 +14,13 @@ When the app starts, it writes the bridge's port and a token to `agent-bridge.lo
 
 ## Adding a command
 
-First check that it's needed. `click`, `fill` and `eval` already do most things. Add one when agents keep having to do something in several steps, or need the app in a state that's slow to reach by hand.
+First check that it's needed. `run-command` runs anything in the palette, and `click`, `fill` and `eval` do most other things. Add one when agents keep having to do something in several steps, or need the app in a state that's slow to reach by hand.
 
 1. **Write the function it calls.** If it's about this app, add it to `agentActions` in the window's `dev.ts`. Call the app's own code, such as a store's action, rather than clicking through the UI. If it would work on any page, it goes in `page.ts`.
 2. **Write the command.** Add it to `commands/app.ts` or `commands/general.ts`, calling the function with `callPage('name', …)`. Its name and arguments are type-checked.
 3. **Wrap it in `changes(…)`** if it changes something. Any error the app logs while it runs is then printed after its output.
 
-The help comes from the command's own `usage` and `help`. `break` is the one to copy.
+The help comes from the command's own `usage` and `help`. `sidebars` is the one to copy.
 
 To add something to `app state`, pass `installAgentBridge` a function for it, under `state` in the window's `dev.ts`.
 

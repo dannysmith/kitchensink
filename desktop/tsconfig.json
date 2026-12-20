@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     // What every webview the app runs in supports
-    "target": "ES2023",
-    "lib": ["ES2023", "DOM"],
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM"],
 
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,

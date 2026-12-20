@@ -64,7 +64,7 @@ export function Controls() {
         </Button>
       </Example>
       <Example title="IconButton: plain, switched on, disabled">
-        <IconButton label="Show the sidebar" shortcut="⌘1">
+        <IconButton label="Show the sidebar" shortcut="Mod+1">
           <PanelLeftIcon />
         </IconButton>
         <IconButton label="Hide the sidebar" pressed>

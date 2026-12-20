@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 
 import { Colours } from './Colours'
+import { PaletteExample, ShortcutsExample } from './CommandExamples'
 import { Controls } from './Controls'
 import { Feedback } from './Feedback'
 import { Fields } from './Fields'
@@ -38,5 +39,11 @@ export const SECTIONS: Section[] = [
   { id: 'popover', title: 'Popover', Component: PopoverExample },
   { id: 'dialog', title: 'Dialog', Component: DialogExample },
   { id: 'alert-dialog', title: 'Alert dialog', Component: AlertDialogExample },
+  { id: 'palette', title: 'Command palette', Component: PaletteExample },
+  {
+    id: 'shortcuts',
+    title: 'Keyboard shortcuts',
+    Component: ShortcutsExample,
+  },
   { id: 'feedback', title: 'Feedback', Component: Feedback },
 ]

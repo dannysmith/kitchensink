@@ -1,6 +1,8 @@
+import { findCommand, useCommandStore } from '@/stores/commandStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 
 import type { Theme } from '../bindings'
+import { runCommand } from '../commands'
 import { queryClient } from '../query-client'
 import { nextFrame, sleep } from './frames'
 import { keyEventInit } from './keys'
@@ -61,6 +63,36 @@ export const pageApi = {
   /** Changes the theme setting, as the user would. */
   async setTheme(theme: Theme) {
     await useSettingsStore.getState().change({ theme })
+  },
+
+  /** Every command, a line for each. */
+  listCommands() {
+    return useCommandStore
+      .getState()
+      .commands.map(({ id, label, shortcut, enabled, checked }) =>
+        [
+          id.padEnd(24),
+          label,
+          shortcut && `(${shortcut})`,
+          checked && '[on]',
+          enabled === false && "[can't be run now]",
+        ]
+          .filter(Boolean)
+          .join(' ')
+      )
+      .join('\n')
+  },
+
+  /** Runs a command, as choosing it in the palette would. */
+  async runCommand(id: string) {
+    const command = findCommand(id)
+    if (!command) throw new Error(`There's no command called "${id}"`)
+    if (command.enabled === false) {
+      throw new Error(`"${command.label}" can't be run now`)
+    }
+    await runCommand(command)
+    await pageApi.idle()
+    return command.label
   },
 
   /** What can be said about any page. */

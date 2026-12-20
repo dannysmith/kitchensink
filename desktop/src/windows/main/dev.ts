@@ -1,12 +1,18 @@
 import { installAgentBridge } from '@/lib/agent-bridge/install'
-import { BREAKAGES, type Breakage } from '@/lib/debug'
+import { debugCommands } from '@/lib/debug'
+import { useCommandStore } from '@/stores/commandStore'
 import { useUiStore } from '@/stores/uiStore'
+
+// Not from a component, so they're still there when the window has crashed
+useCommandStore.getState().setList('debug', debugCommands)
 
 /** What agents can do in this window, for the commands in `scripts/app/commands/app.ts`. */
 export const agentActions = {
-  /** Breaks something on purpose. A throw is left for the window to catch. */
-  breakSomething(what: Breakage) {
-    setTimeout(BREAKAGES[what].run)
+  /** Shows only these sidebars. */
+  showSidebars(left: boolean, right: boolean) {
+    const { showSidebar } = useUiStore.getState()
+    showSidebar('left', left)
+    showSidebar('right', right)
   },
 }
 

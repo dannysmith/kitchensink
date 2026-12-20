@@ -12,7 +12,7 @@ description: See and drive Kitchen Sink's running desktop dev app with `bun run 
 ## Checking a change
 
 1. Make the change. Vite loads front-end changes by itself. After a change to the Rust, run `app wait --restart` straight away, which waits for the app to rebuild and come back.
-2. Get the app into the right state, with a command of its own if there is one, or `click`, `fill` and `key`.
+2. Get the app into the right state. `app run-command <id>` does anything in the command palette, and `--list` has them all. Otherwise use `click`, `fill` and `key`.
 3. Look at `app tree` and `app state`. They're much cheaper to read than a picture, and enough for most behaviour.
 4. For anything about how it looks, `app shot <name>` saves a PNG in light and one in dark to `docs/tasks-todo/temporary/`. Read both.
 5. Read what's printed after a command. If the app logged an error meanwhile, it's there.

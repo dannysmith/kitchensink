@@ -49,4 +49,4 @@ A boundary only catches errors thrown while rendering. One in an event handler o
 
 ## Breaking it on purpose
 
-A dev build's main area has a button for each way to go wrong, and `bun run app break` does the same. `<CrashOn event="…" />` makes whatever it's inside throw when the window gets that event.
+A dev build has a command for each way to go wrong, under Developer in the palette. Agents can run them with `bun run app run-command`. `<CrashOn event="…" />` makes whatever it's inside throw when the window gets that event.

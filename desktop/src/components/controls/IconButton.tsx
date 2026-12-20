@@ -1,19 +1,20 @@
+import type { HotkeyChord } from '@tanstack/react-hotkeys'
 import { cn } from 'cn'
 import type { ComponentProps } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Kbd } from '@/components/ui/kbd'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 
+import { Shortcut } from './Shortcut'
+
 interface IconButtonProps extends ComponentProps<typeof Button> {
   /** What it does. Shown as a tooltip, and read out by screen readers */
   label: string
-  /** As it's shown to the user, such as `⌘1` */
-  shortcut?: string | undefined
+  shortcut?: HotkeyChord | undefined
   /** For one that switches something on and off */
   pressed?: boolean
 }
@@ -42,7 +43,7 @@ export function IconButton({
       />
       <TooltipContent>
         {label}
-        {shortcut && <Kbd>{shortcut}</Kbd>}
+        {shortcut && <Shortcut keys={shortcut} />}
       </TooltipContent>
     </Tooltip>
   )
