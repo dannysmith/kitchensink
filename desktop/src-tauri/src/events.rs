@@ -1,0 +1,24 @@
+//! What Rust tells the front end, typed on both sides. Each is listed in `bindings.rs`,
+//! and the front end listens with `events` from `@/lib/bindings`.
+
+use serde::{Deserialize, Serialize};
+use specta::Type;
+use tauri_specta::Event;
+
+/// A message for the main window to show in its corner. It's for something that
+/// happens by itself. A command that fails returns an error, and its caller says so.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct ShowToast {
+    pub kind: ToastKind,
+    pub message: String,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum ToastKind {
+    Info,
+    Success,
+    Warning,
+    Error,
+}

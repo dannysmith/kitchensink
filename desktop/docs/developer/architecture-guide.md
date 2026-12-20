@@ -28,7 +28,8 @@ Rust, in `src-tauri/src/`:
 | --------------- | -------------------------------------------------------------------------- |
 | `lib.rs`        | Starts the app. Nothing else                                               |
 | `commands/`     | What the front end can call, with a file for each area                     |
-| `bindings.rs`   | The list of commands, and the TypeScript generated from it                 |
+| `events.rs`     | What Rust tells the front end without being asked                          |
+| `bindings.rs`   | The list of commands and events, and the TypeScript generated from it      |
 | `error.rs`      | What a command returns when it fails                                       |
 | `logging.rs`    | The log file                                                               |
 | `agent_bridge/` | Lets agents drive the app. Debug builds only                               |
@@ -48,6 +49,8 @@ To add a command:
 1. Write it in the right file in `commands/` with `#[tauri::command]`. Keep it thin: the work goes in a plain function the tests can call.
 2. Add it to `collect_commands![]` in `bindings.rs`.
 3. Run `bun run bindings` and commit `src/lib/bindings.ts`. The dev app also does this each time it starts, and a test fails while the file is out of date.
+
+To send the front end something it didn't ask for, add an event to `events.rs` and to `collect_events![]`, and listen with `events` from `@/lib/bindings`. `useRustToasts` is the one to copy.
 
 Types that cross over derive `specta::Type`. Keep 64-bit integers out of them, because JavaScript can't hold the large ones.
 

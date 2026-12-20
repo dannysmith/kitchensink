@@ -7,6 +7,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable'
+import { Toaster } from '@/components/ui/sonner'
+import { useRustToasts } from '@/hooks/useRustToasts'
 
 import { LeftSidebar } from './LeftSidebar'
 import { MainArea } from './MainArea'
@@ -20,10 +22,13 @@ export function Layout() {
     storage: localStorage,
   })
 
+  useRustToasts()
+
   // Sizes are percentages unless they say px
   return (
     <div className="flex h-full flex-col">
       {import.meta.env.DEV && <CrashOn event="debug:crash-window" />}
+      <Toaster />
       <TitleBar />
       <ResizablePanelGroup
         defaultLayout={defaultLayout}

@@ -32,6 +32,7 @@ In TypeScript a failed command is a rejected promise, and what's caught has no t
 
 - **`toAppError(caught)`** for anything the user will see. It turns whatever was caught into a `kind` and a `message`.
 - **`describeError(caught)`** for the log. It has the stack, and what caused it.
+- **`toastError(summary, caught)`** from `@/lib/toast` does both: it tells the user what failed and why, and logs the rest.
 
 ## Errors nobody handles
 

@@ -2,8 +2,8 @@ import { SECTIONS } from './sections'
 
 /** One section, with `?section=<id>`, or all of them. */
 export function Styleguide() {
-  const id = new URLSearchParams(window.location.search).get('section')
-  const shown = SECTIONS.filter(section => !id || section.id === id)
+  const wanted = new URLSearchParams(window.location.search).get('section')
+  const shown = SECTIONS.filter(section => !wanted || section.id === wanted)
 
   return (
     <div className="flex h-full flex-col">
@@ -20,7 +20,7 @@ export function Styleguide() {
               data-section={section.id}
               href={`?section=${section.id}`}
               className={
-                section.id === id ? 'font-medium' : 'text-muted-foreground'
+                section.id === wanted ? 'font-medium' : 'text-muted-foreground'
               }
             >
               {section.title}
@@ -30,7 +30,7 @@ export function Styleguide() {
         {shown.map(({ id, title, Component }) => (
           <section key={id} className="space-y-4">
             <h1 className="text-lg font-semibold">{title}</h1>
-            <Component />
+            <Component alone={Boolean(wanted)} />
           </section>
         ))}
       </main>

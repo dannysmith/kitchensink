@@ -2,7 +2,13 @@
 
 use std::thread;
 
-use crate::error::{AppError, ErrorKind};
+use tauri::AppHandle;
+use tauri_specta::Event;
+
+use crate::{
+    error::{AppError, ErrorKind},
+    events::{ShowToast, ToastKind},
+};
 
 #[tauri::command]
 pub fn debug_fail() -> Result<(), AppError> {
@@ -17,4 +23,16 @@ pub fn debug_fail() -> Result<(), AppError> {
 #[tauri::command]
 pub fn debug_panic() {
     thread::spawn(|| panic!("This panic is on purpose"));
+}
+
+/// Shows a toast that nothing in the front end asked for.
+#[tauri::command]
+pub fn debug_toast(app: AppHandle) -> Result<(), AppError> {
+    ShowToast {
+        kind: ToastKind::Success,
+        message: "Hello from Rust".into(),
+        description: Some("It can say something without being asked".into()),
+    }
+    .emit_to(&app, "main")?;
+    Ok(())
 }

@@ -1,13 +1,16 @@
-//! The commands the front end can call, and the TypeScript that types them, which is
+//! The commands the front end can call, the events it can hear, and the TypeScript that types them, which is
 //! generated into `src/lib/bindings.ts` and committed.
 
-use tauri_specta::{Builder, collect_commands};
+use tauri_specta::{Builder, collect_commands, collect_events};
 
-use crate::{commands, error::AppError};
+use crate::{commands, error::AppError, events};
 
-/// Every command, typed. One that fails rejects its promise with an `AppError`.
+/// Every command and event, typed. A command that fails rejects its promise with an `AppError`.
 pub fn builder() -> Builder<tauri::Wry> {
     Builder::new()
+        // One TypeScript type for each Rust one, not one for each direction. They'd only
+        // differ for a type with serde attributes that work one way
+        .disable_serde_phases()
         // Promises don't say what they reject with, so no command mentions it
         .typ::<AppError>()
         .commands(collect_commands![
@@ -17,7 +20,10 @@ pub fn builder() -> Builder<tauri::Wry> {
             commands::debug::debug_fail,
             #[cfg(debug_assertions)]
             commands::debug::debug_panic,
+            #[cfg(debug_assertions)]
+            commands::debug::debug_toast,
         ])
+        .events(collect_events![events::ShowToast])
 }
 
 /// Writes the TypeScript. The dev app does it as it starts.

@@ -148,12 +148,13 @@ export async function waitForApp(restarted: boolean, timeoutMs: number) {
 async function waitForPage(condition = 'true') {
   const deadline = Date.now() + 15_000
   while (Date.now() < deadline) {
-    const ready = await evaluate(
-      `return Boolean(window.__agentBridge) && ${condition}`
-    ).catch(() => false)
-    if (ready) {
-      await callPage('idle')
-      return
+    try {
+      if (await evaluate(`return ${condition}`)) {
+        await callPage('idle')
+        return
+      }
+    } catch {
+      // It's still loading, or it reloaded again
     }
     await Bun.sleep(100)
   }

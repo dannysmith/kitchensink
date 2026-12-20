@@ -17,6 +17,13 @@ export const commands = {
 	 * doesn't survive any panic.
 	 */
 	debugPanic: (options?: InvokeOptions) => __TAURI_INVOKE<void>("debug_panic", undefined, options),
+	/** Shows a toast that nothing in the front end asked for. */
+	debugToast: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_toast", undefined, options),
+};
+
+/** Events */
+export const events = {
+	showToast: makeEvent<ShowToast, ShowToast>("show-toast"),
 };
 
 /** Built-in Tauri events */
@@ -75,6 +82,18 @@ export type ErrorKind =
 /**  Nothing the user did, and nothing they can put right */
 "unexpected";
 
+/**
+ *  A message for the main window to show in its corner. It's for something that
+ *  happens by itself. A command that fails returns an error, and its caller says so.
+ */
+export type ShowToast = {
+	kind: ToastKind,
+	message: string,
+	description?: string | null,
+};
+
+export type ToastKind = "info" | "success" | "warning" | "error";
+
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
 
@@ -109,6 +128,7 @@ export type MockCommandHandlers = {
     openLogFolder: () => null | Promise<null>,
     debugFail: () => null | Promise<null>,
     debugPanic: () => void | Promise<void>,
+    debugToast: () => null | Promise<null>,
 };
 
 /**
@@ -197,6 +217,7 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
             case "open_log_folder": calls.push({ command: "openLogFolder", args }); return mockCommandHandler(mockHandlers.openLogFolder, "open_log_folder", args);
             case "debug_fail": calls.push({ command: "debugFail", args }); return mockCommandHandler(mockHandlers.debugFail, "debug_fail", args);
             case "debug_panic": calls.push({ command: "debugPanic", args }); return mockCommandHandler(mockHandlers.debugPanic, "debug_panic", args);
+            case "debug_toast": calls.push({ command: "debugToast", args }); return mockCommandHandler(mockHandlers.debugToast, "debug_toast", args);
             default:
                 calls.push({ command: cmd, args });
                 throw new Error(`No mock handler registered for command '${cmd}'`);

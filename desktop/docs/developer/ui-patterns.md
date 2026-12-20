@@ -1,0 +1,76 @@
+# UI patterns
+
+The styleguide shows every component below in each of its states (`styling.md` says how to open it). Look there first, before building something.
+
+## Where components go
+
+| Folder                 | What's in it                                                          |
+| ---------------------- | --------------------------------------------------------------------- |
+| `components/ui/`       | shadcn's components, in kebab-case files, close to how shadcn has them |
+| `components/controls/` | Our own controls: `IconButton`, `IconTabsList`, `TagInput`            |
+| `components/form/`     | What goes round a control in a form or in settings                    |
+| `components/errors/`   | Error boundaries, and what they show                                  |
+| `components/<feature>/`| Everything else, by feature                                           |
+
+## shadcn
+
+The components are shadcn's `vega` style on [Base UI](https://base-ui.com/), not Radix. Examples written for Radix use `asChild`. Here it's `render`:
+
+```tsx
+<DialogTrigger render={<Button variant="outline" />}>Open</DialogTrigger>
+```
+
+`bunx shadcn add <name>` adds one. Then:
+
+1. **See what else it changed.** It overwrites components that are already there, and it doesn't always add the packages it needs.
+2. **Run `bun run fix:all` and `bun run check:all`.** The lint rules find the two things that always need changing: colours from Tailwind's palette, and classes such as `sm:` that go by the window's width.
+3. **Give buttons that only have an icon a name.** Not all of shadcn's have one.
+4. **Add it to the styleguide.**
+
+Some have changes that adding them again would lose:
+
+- `sonner` has no `next-themes`, because the page's theme is already the window's.
+- `textarea` is on Base UI's input, so it's connected to the field it's in.
+- `tabs` passes its orientation to Base UI, for the arrow keys.
+- `combobox` names the button that removes a tag.
+- The dialogs dim the window with `--overlay`.
+
+## Forms
+
+`FormField` puts a label, help, a limit and an error round a control:
+
+```tsx
+<FormGrid>
+  <FormField label="Title" help="Shown in the list" count={{ used: title.length, limit: 60 }}>
+    <Input value={title} onChange={…} />
+  </FormField>
+  <FormField label="Room" opens>
+    <Select …>
+  </FormField>
+  <FormField label="Rinse first" inline>
+    <Checkbox />
+  </FormField>
+</FormGrid>
+```
+
+- **Nothing needs an id.** Base UI's `Field` connects the label, help and error to any control from `ui/`. One made of plain HTML wouldn't be connected, so start from a Base UI part.
+- **`opens` is for a control that opens something,** such as a select. Otherwise clicking its label would open it.
+- **An error takes the place of the help,** so it should say enough by itself.
+- **`FormGrid` has two columns where there's room.** `wide` makes a field take both.
+- **There's no form library.** A field reads its value from state and writes it back. React Hook Form and Zustand together looped for ever in Astro Editor.
+
+`SettingGroup` and `SettingRow` do the same for settings, with the control at the end of the row, or under the label where it's narrow.
+
+## Telling the user something
+
+- **`toast`** from `@/lib/toast` shows a message in the corner. It works anywhere, not only in components.
+- **`toastError(summary, caught)`** is for something that failed. It says why, and puts the rest in the log.
+- **Rust can show one** by sending a `ShowToast` event, for something that happened by itself. A command that fails should return its error, and leave it to the caller to say so.
+- **An alert dialog** is for what can't be undone. It has to be answered. Name its button after what it does, not "OK".
+
+## Things to know
+
+- **An `IconButton` needs a `label`.** It's the tooltip, and the only thing a screen reader has to go on. With `pressed`, it's one that switches something on.
+- **Select shows the raw value** unless it's given `items` with a label for each.
+- **The text area grows as you type** from Safari 26.2. On an older Mac it scrolls instead, and can be resized.
+- **Popups animate with tw-animate's classes** (`animate-in`, `zoom-in-95`). With reduced motion on they only fade. Anything else that moves needs `motion-safe:`.

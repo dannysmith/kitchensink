@@ -18,8 +18,11 @@ beforeEach(() => {
   mockCommands()
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
   queryClient.clear()
+  // Components stop listening to Rust's events a moment after they're removed, and the
+  // fake has to still be there
+  await new Promise(resolve => setTimeout(resolve))
   clearMocks()
 })

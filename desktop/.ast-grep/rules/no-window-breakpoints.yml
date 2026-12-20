@@ -1,0 +1,13 @@
+id: no-window-breakpoints
+message: |
+  Adapt to the space a component has, not to the window's width.
+
+  ❌ BAD: className="md:flex-row"
+  ✅ GOOD: className="@md:flex-row", inside something with className="@container"
+
+  A sidebar can be narrow in a wide window, and the quick pane is a narrow window.
+severity: error
+language: tsx
+rule:
+  kind: string_fragment
+  regex: (^|[\s:])(max-)?(sm|md|lg|xl|2xl):[a-z@\[*-]

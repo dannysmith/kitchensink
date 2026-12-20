@@ -11,6 +11,7 @@ const BREAKAGES: Breakage[] = [
   'click',
   'promise',
   'rust',
+  'toast',
   'panic',
 ]
 

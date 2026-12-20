@@ -5,6 +5,7 @@ mod commands;
 #[cfg(debug_assertions)]
 mod dev_identity;
 mod error;
+mod events;
 mod logging;
 
 use tauri::RunEvent;
@@ -21,12 +22,15 @@ pub fn run() {
     }
     logging::log_panics();
 
+    let bindings = bindings::builder();
+
     tauri::Builder::default()
         .plugin(logging::plugin())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(bindings::builder().invoke_handler())
-        .setup(|app| {
+        .invoke_handler(bindings.invoke_handler())
+        .setup(move |app| {
+            bindings.mount_events(app)?;
             logging::log_start(app);
             #[cfg(debug_assertions)]
             {

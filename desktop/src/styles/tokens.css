@@ -69,7 +69,10 @@
       color-mix(in oklab, var(--foreground) 3%, var(--background))
     );
     /* Menus, popovers and dialogs */
-    --popover: var(--card);
+    --popover: light-dark(
+      var(--background),
+      color-mix(in oklab, var(--foreground) 6%, var(--background))
+    );
     /* Dims the window behind a dialog */
     --overlay: light-dark(oklch(0 0 0 / 0.4), oklch(0 0 0 / 0.6));
     /* What shadows are made of */
@@ -106,8 +109,8 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --line-strength: 17%;
-      --fill-strength: 8%;
-      --hover-strength: 11%;
+      --fill-strength: 9%;
+      --hover-strength: 14%;
     }
   }
 
