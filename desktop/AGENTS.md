@@ -11,6 +11,7 @@ bun run bindings    # regenerates src/lib/bindings.ts after a change to a Rust c
 bun run tauri:dev   # the dev app. Danny runs this, so never start it
 bun run app help    # see and drive the running dev app, and read its logs
 bun run test:app    # the smoke tests, which need the dev app running
+bun run release     # cuts a release, or tags a test build. See docs/developer/releases.md
 ```
 
 Each step of `check:all` is a script of its own, so one can be rerun alone. Tests run with `bun run test:run`, which is Vitest. `bun test` is bun's own runner, which only the smoke tests use.

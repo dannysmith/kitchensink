@@ -9,6 +9,7 @@
     "tauri": "tauri",
     "tauri:dev": "scripts/tauri-dev.sh",
     "app": "bun scripts/app/cli.ts",
+    "release": "bun scripts/release/cli.ts",
     "check:all": "bun run typecheck && bun run lint && bun run ast:lint && bun run format:check && bun run knip && bun run rust:fmt:check && bun run rust:clippy && bun run test:run && bun run build && bun run rust:test",
     "fix:all": "bun run lint:fix && bun run format && bun run rust:fmt && bun run rust:clippy:fix",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p scripts",
