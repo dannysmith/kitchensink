@@ -10,6 +10,14 @@ dist/
 .env
 .env.*
 
+# Installers are on each release. One committed by mistake stays in the history for good
+*.dmg
+*.msi
+*.exe
+*.AppImage
+*.deb
+*.rpm
+
 .DS_Store
 .idea/
 

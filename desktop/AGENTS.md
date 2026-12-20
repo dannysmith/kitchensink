@@ -69,3 +69,4 @@ In `docs/developer/`. Read the ones for what you're changing.
 - `styling.md`: tokens, light and dark, when to use plain CSS, and the styleguide
 - `ui-patterns.md`: shadcn, forms, toasts and dialogs
 - `testing.md`: what to test at which level, and how to fake Rust
+- `releases.md`: releasing, test builds and hotfixes, the release workflow, and the secrets it needs

@@ -1,0 +1,239 @@
+name: Release (desktop)
+
+# Builds a release of the desktop app from its tag, which `bun run release` pushes.
+# `desktop-v1.2.3` is a release, left as a draft for its notes to be written before
+# it's published by hand. `desktop-v1.2.4-prerelease.1` is a test build: its version
+# is set here, not committed, and it's published as a prerelease once every platform
+# has built. See desktop/docs/developer/releases.md.
+
+on:
+  push:
+    tags: ['desktop-v*']
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ github.ref_name }}
+  PRERELEASE: ${{ contains(github.ref_name, '-prerelease.') }}
+
+jobs:
+  # One draft, made before any build starts. If each build found or made its own,
+  # two could make one each, and the installers would be split between them
+  create-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.create.outputs.result }}
+    steps:
+      # `bun run release prerelease` writes a test build's name and notes in its tag
+      - uses: actions/checkout@v7
+        if: env.PRERELEASE == 'true'
+      - name: Read the test build's notes
+        id: notes
+        if: env.PRERELEASE == 'true'
+        run: |
+          # Checkout can leave an annotated tag without its message
+          git fetch --depth=1 --force origin "+refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          {
+            echo "name=$(git for-each-ref --format='%(contents:subject)' "refs/tags/$RELEASE_TAG")"
+            echo 'body<<END_OF_NOTES'
+            git for-each-ref --format='%(contents:body)' "refs/tags/$RELEASE_TAG"
+            echo 'END_OF_NOTES'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create the draft
+        id: create
+        uses: actions/github-script@v9
+        env:
+          NAME: ${{ steps.notes.outputs.name }}
+          BODY: ${{ steps.notes.outputs.body }}
+        with:
+          script: |
+            const tag = process.env.RELEASE_TAG
+            const prerelease = process.env.PRERELEASE === 'true'
+            const { data } = await github.rest.repos.createRelease({
+              ...context.repo,
+              tag_name: tag,
+              name: prerelease
+                ? process.env.NAME
+                : `Kitchen Sink Desktop ${tag.replace('desktop-v', '')}`,
+              // A release's notes are written in the draft before it's published
+              body: prerelease ? process.env.BODY : '',
+              draft: true,
+              prerelease,
+            })
+            return data.id
+
+  build:
+    needs: create-release
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
+          - os: windows-latest
+            args: --bundles msi
+          # The oldest Ubuntu GitHub has, so the AppImage runs on older Linuxes too
+          - os: ubuntu-22.04
+            args: --bundles appimage,deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: desktop/package.json
+      # Vite and the Tauri CLI run on Node
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf
+      # No Rust cache. CI's was built with other settings, and one saved for a tag
+      # is never read again
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - run: bun install --frozen-lockfile
+
+      # After the install, which would put package.json back
+      - name: Set a test build's version
+        if: env.PRERELEASE == 'true'
+        # Windows runs PowerShell otherwise
+        shell: bash
+        run: bun run release set-version "$RELEASE_TAG"
+
+      - name: Import the Apple certificate
+        if: runner.os == 'macOS'
+        uses: apple-actions/import-codesign-certs@v7
+        with:
+          p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
+          p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      - name: Write the App Store Connect key to a file
+        if: runner.os == 'macOS'
+        env:
+          KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          mkdir -p ~/private_keys
+          echo "$KEY" > ~/private_keys/AuthKey_$KEY_ID.p8
+          chmod 600 ~/private_keys/AuthKey_$KEY_ID.p8
+
+      - uses: tauri-apps/tauri-action@v1.0.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signs the update files, on every platform
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # Signs and notarises on macOS, and does nothing elsewhere. Without the
+          # identity, the app is signed ad hoc and macOS says it's damaged
+          APPLE_SIGNING_IDENTITY: 'Developer ID Application: Daniel Smith (XT349SJG9U)'
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_PATH: ~/private_keys/AuthKey_${{ secrets.APPLE_API_KEY }}.p8
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: desktop
+          # The draft's name, notes and state are create-release's
+          releaseId: ${{ needs.create-release.outputs.id }}
+          uploadUpdaterJson: true
+          args: ${{ matrix.args }}
+
+  finish:
+    needs: [create-release, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_ID: ${{ needs.create-release.outputs.id }}
+    steps:
+      # tauri-action can leave a draft without its tag (tauri-action#914)
+      - name: Put the tag back on the draft
+        run: gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -f tag_name="$RELEASE_TAG" --silent
+
+      # tauri-action links each update file through GitHub's API, which allows 60
+      # requests an hour from one address without a token, or through the latest
+      # release, which a test build isn't. Each gets its ordinary download address
+      - name: Link the updater to ordinary download addresses
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const release_id = Number(process.env.RELEASE_ID)
+            const tag = process.env.RELEASE_TAG
+            const assets = await github.paginate(github.rest.repos.listReleaseAssets, {
+              ...context.repo,
+              release_id,
+            })
+            const manifest = assets.find(asset => asset.name === 'latest.json')
+            if (!manifest) throw new Error('The draft has no latest.json')
+
+            const { data } = await github.rest.repos.getReleaseAsset({
+              ...context.repo,
+              asset_id: manifest.id,
+              headers: { accept: 'application/octet-stream' },
+            })
+            const latest = JSON.parse(Buffer.from(data).toString())
+            for (const platform of Object.values(latest.platforms)) {
+              const id = /\/releases\/assets\/(\d+)$/.exec(platform.url)?.[1]
+              const asset = assets.find(asset =>
+                id
+                  ? asset.id === Number(id)
+                  : asset.name === decodeURIComponent(platform.url.split('/').at(-1))
+              )
+              if (!asset) throw new Error(`No file in the draft is at ${platform.url}`)
+              platform.url = `https://github.com/${context.repo.owner}/${context.repo.repo}/releases/download/${tag}/${encodeURIComponent(asset.name)}`
+            }
+
+            await github.rest.repos.deleteReleaseAsset({ ...context.repo, asset_id: manifest.id })
+            await github.rest.repos.uploadReleaseAsset({
+              ...context.repo,
+              release_id,
+              name: 'latest.json',
+              data: JSON.stringify(latest, null, 2),
+              headers: { 'content-type': 'application/json' },
+            })
+            core.info(JSON.stringify(latest.platforms, null, 2))
+
+      # The website links to /releases/latest/download/kitchensink-desktop-latest.*,
+      # so it never changes when there's a release, and installers are never
+      # committed. Only releases are ever "latest", so test builds don't need them
+      - name: Copy the installers to names that never change
+        if: env.PRERELEASE == 'false'
+        run: |
+          mkdir -p /tmp/release && cd /tmp/release
+          gh release download "$RELEASE_TAG" --pattern '*.dmg' --pattern '*.msi' --pattern '*.AppImage' --pattern '*.deb'
+          shopt -s nullglob
+          copy() {
+            local found=($1)
+            if [ ${#found[@]} -eq 0 ]; then echo "::error::Nothing matches $1"; exit 1; fi
+            cp "${found[0]}" "$2"
+          }
+          copy '*.dmg' kitchensink-desktop-latest.dmg
+          copy '*.msi' kitchensink-desktop-latest.msi
+          copy '*.AppImage' kitchensink-desktop-latest.AppImage
+          copy '*.deb' kitchensink-desktop-latest.deb
+          # Both names of each, so either can be checked
+          sha256sum *.dmg *.msi *.AppImage *.deb > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$RELEASE_TAG" --clobber kitchensink-desktop-latest.* SHA256SUMS
+
+      # Only once every platform has built. Otherwise it stays a draft nobody can see
+      - name: Publish the test build
+        if: env.PRERELEASE == 'true'
+        run: |
+          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" \
+            -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
