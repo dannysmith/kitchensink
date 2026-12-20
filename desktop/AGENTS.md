@@ -7,6 +7,7 @@ A Tauri 2 app: Rust in `src-tauri/`, and React 19 with TypeScript in `src/`. It'
 ```bash
 bun run check:all   # every check and test, TypeScript and Rust. Run before finishing
 bun run fix:all     # fixes lint and formatting
+bun run bindings    # regenerates src/lib/bindings.ts after a change to a Rust command
 bun run tauri:dev   # the dev app. Danny runs this, so never start it
 ```
 
@@ -14,8 +15,11 @@ Each step of `check:all` is a script of its own, so one can be rerun alone. Test
 
 ## Rules
 
-Rules tagged _(ast-grep)_, _(Oxlint)_ or _(Vite)_ fail `check:all`.
+Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:all`. The reasons are in `docs/developer/`.
 
+- **Call Rust through `commands` from `@/lib/bindings`,** never `invoke`. _(Oxlint)_
+- **Never edit `src/lib/bindings.ts`.** It's generated, and committed. _(cargo test)_
+- **Hooks go in `src/hooks/`, and `src/lib/` has no React in it.** _(ast-grep)_
 - **Colours come only from the tokens in `src/App.css`,** never Tailwind's palette. Each token holds its light and dark values together, so one change covers both themes. _(ast-grep)_
 - **Don't write `useMemo`, `useCallback` or `React.memo` by default.** The React Compiler does it.
 - **Every component and hook must compile with the React Compiler.** It can't handle some syntax, such as `try`/`finally` or a `throw` inside `try`. Move that logic into a plain function. A vendored component can opt out with `'use no memo'`. _(Oxlint, Vite)_
@@ -29,7 +33,16 @@ Rules tagged _(ast-grep)_, _(Oxlint)_ or _(Vite)_ fail `check:all`.
 
 The dev app's output is in `~/Library/Logs/is.danny.kitchensink.desktop.dev/tauri-dev.log`.
 
+If its window goes blank after a change to `vite.config.ts` or the lockfile, the page reloaded while Vite was restarting. It can't recover by itself. Touching a Rust file restarts the app.
+
 ## In Claude Code's sandbox
 
 - **After adding a crate, run `cargo fetch` by itself.** It's the only Cargo command that runs outside the sandbox, so nothing else can download crates.
 - **`tauri build` fails,** because the sandbox blocks the file watcher Tauri's CLI needs. It has to run outside.
+
+## Developer docs
+
+In `docs/developer/`. Read the ones for what you're changing.
+
+- `architecture-guide.md`: where things go, how the two sides talk, and how to add a command
+- `testing.md`: what to test at which level, and how to fake Rust

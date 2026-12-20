@@ -1,0 +1,25 @@
+id: hooks-in-hooks-dir
+message: |
+  Hooks go in src/hooks/, one to a file.
+
+  ❌ BAD: export function useThing() in lib/, or beside a component
+  ✅ GOOD: export function useThing() in hooks/useThing.ts
+
+  It keeps lib/ free of React, so it can be used and tested without it.
+severity: error
+language: tsx
+files:
+  - 'src/**'
+ignores:
+  - 'src/hooks/**'
+  # A Zustand store is a hook too
+  - 'src/stores/**'
+  # shadcn keeps some hooks beside their component
+  - 'src/components/ui/**'
+rule:
+  any:
+    - pattern: export function $HOOK($$$) { $$$ }
+    - pattern: export const $HOOK = $VALUE
+constraints:
+  HOOK:
+    regex: ^use[A-Z]

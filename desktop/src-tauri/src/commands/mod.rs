@@ -1,0 +1,5 @@
+//! The commands the front end calls, with a file for each area. Each one is a thin
+//! wrapper over a plain function, which is what the tests call. List a new one in
+//! `bindings.rs`.
+
+pub mod app;

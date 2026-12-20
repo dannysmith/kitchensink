@@ -1,0 +1,57 @@
+# Architecture guide
+
+How the desktop app fits together, and why. `AGENTS.md` has the rules in a line each, and this doc has the reasons.
+
+## Where things go
+
+The front end, in `src/`:
+
+| Folder        | What goes in it                                                              |
+| ------------- | ---------------------------------------------------------------------------- |
+| `windows/`    | A folder for each window: its entry point, its layout and its own parts      |
+| `components/` | UI that isn't tied to one window, in a folder for each feature. shadcn's components are in `ui/` |
+| `hooks/`      | Every `use…` function, one to a file. Those that read from Rust are in `queries/`, and those that change something through it in `mutations/` |
+| `stores/`     | Zustand stores, one to a file                                                |
+| `lib/`        | TypeScript with no React in it. There's no `utils/`: this is it              |
+| `config/`     | Lists you edit to extend the app, with no logic in them                      |
+| `test/`       | What tests share. Tests themselves sit beside what they test                 |
+
+A folder is made when something first goes in it. Import across folders with `@/`, and within a folder with `./`.
+
+**`lib/` has no React** so that its code can be used anywhere and tested without rendering anything.
+
+Rust, in `src-tauri/src/`:
+
+| Module         | What goes in it                                                             |
+| -------------- | --------------------------------------------------------------------------- |
+| `lib.rs`       | Starts the app. Nothing else                                                |
+| `commands/`    | What the front end can call, with a file for each area                      |
+| `bindings.rs`  | The list of commands, and the TypeScript generated from it                  |
+
+## Calling Rust
+
+Rust does everything that touches the machine. The front end calls it through `commands` from `@/lib/bindings`, which tauri-specta generates from the Rust, so both sides agree on names and types. Calling Tauri's own `invoke` is a lint error, because nothing checks what's passed to it.
+
+**A command that fails rejects its promise,** like any other async function. tauri-specta can return a result object instead, and Astro Editor has it do that. Here it doesn't, for three reasons: a query can call a command directly, an error nobody handles still reaches the log, and there's one way for a call to fail rather than two.
+
+To add a command:
+
+1. Write it in the right file in `commands/` with `#[tauri::command]`. Keep it thin: the work goes in a plain function the tests can call.
+2. Add it to `collect_commands![]` in `bindings.rs`.
+3. Run `bun run bindings` and commit `src/lib/bindings.ts`. The dev app also does this each time it starts, and a test fails while the file is out of date.
+
+Types that cross over derive `specta::Type`. Keep 64-bit integers out of them, because JavaScript can't hold the large ones.
+
+tauri-specta, specta and specta-typescript are release candidates that can break between versions. They're pinned in `Cargo.toml`, and go up together.
+
+## Data from Rust
+
+Anything read from Rust goes through TanStack Query, with a hook for each query in `hooks/queries/` and every key in `lib/query-keys.ts`. `useAppVersionQuery` is the one to copy.
+
+The defaults in `lib/query-client.ts` suit an app reading from its own machine. Data stays fresh until something invalidates it, and a failed command isn't tried again. A query that reads from the network should set its own.
+
+## What a window may do
+
+Each window has a file in `src-tauri/capabilities/`, named after it, listing the Tauri features it may use. Add a permission when something needs it.
+
+The content security policy in `tauri.conf.json` allows the app's own files, calls to Rust, and images written into the page as data. Anything loaded or fetched from elsewhere has to be added to it. Requests made from Rust aren't affected.

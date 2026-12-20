@@ -8,9 +8,22 @@
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error"
   },
+  "ignorePatterns": ["src/lib/bindings.ts"],
   // On top of Oxlint's defaults
   "rules": {
     "no-empty": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@tauri-apps/api/core",
+            "importNames": ["invoke"],
+            "message": "Call `commands` from @/lib/bindings, which is typed."
+          }
+        ]
+      }
+    ],
     "prefer-const": "error",
     "preserve-caught-error": "error",
     "react/rules-of-hooks": "error",

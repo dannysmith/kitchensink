@@ -5,6 +5,6 @@
   "trailingComma": "es5",
   "arrowParens": "avoid",
   "printWidth": 80,
-  "ignorePatterns": ["*.md"],
+  "ignorePatterns": ["*.md", "src/lib/bindings.ts"],
   "sortTailwindcss": { "stylesheet": "./src/App.css" }
 }
