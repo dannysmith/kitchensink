@@ -37,11 +37,7 @@ The window is see-through on a Mac, with a material behind it. The title bar is 
 
 If the page doesn't answer in five seconds, the app quits without it.
 
-Register anything that could be lost, and take it off when it's done or its component goes:
-
-```ts
-useEffect(() => beforeQuit(saveWhatIsTyped), [])
-```
+Register anything that could be lost, and take it off when it's done or its component goes. `useDraft` is the one to copy.
 
 `quit.rs` has how this is done on macOS, and the one way it can hang. Read it before changing anything about quitting.
 

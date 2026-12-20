@@ -1,19 +1,15 @@
 import { error as logError } from '@tauri-apps/plugin-log'
 import { expect, it, vi } from 'vitest'
 
-import {
-  defaultSettings,
-  events,
-  mockCommands,
-  type Settings,
-} from '@/lib/bindings'
+import { events, mockCommands, type Settings } from '@/lib/bindings'
+import { DEFAULT_SETTINGS } from '@/lib/default-settings'
 import { toast } from '@/lib/toast'
 
 import { connectSettings, useSettingsStore } from './settingsStore'
 
 const { getState } = useSettingsStore
-const dark: Settings = { ...defaultSettings, theme: 'dark' }
-const light: Settings = { ...defaultSettings, theme: 'light' }
+const dark: Settings = { ...DEFAULT_SETTINGS, theme: 'dark' }
+const light: Settings = { ...DEFAULT_SETTINGS, theme: 'light' }
 
 /** Fails as a command does. Rust's errors aren't `Error`s. */
 const fail = () =>
@@ -74,5 +70,5 @@ it("starts with Rust's settings and follows other windows' changes", async () =>
 
 it('uses the defaults if there are no settings to be had', async () => {
   await connectSettings()
-  expect(getState().settings).toEqual(defaultSettings)
+  expect(getState().settings).toEqual(DEFAULT_SETTINGS)
 })

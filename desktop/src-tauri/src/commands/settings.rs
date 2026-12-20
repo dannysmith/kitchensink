@@ -1,6 +1,9 @@
 //! Commands for reading and changing the settings.
 
+use std::fs;
+
 use tauri::{AppHandle, EventTarget, State, WebviewWindow};
+use tauri_plugin_opener::OpenerExt;
 use tauri_specta::Event;
 
 use crate::{
@@ -29,5 +32,14 @@ pub fn save_settings(
         &app,
         |target| !matches!(target, EventTarget::WebviewWindow { label } if label == window.label()),
     )?;
+    Ok(())
+}
+
+/// Shows the folder the settings are in, in Finder or its equivalent
+#[tauri::command]
+pub fn open_settings_folder(app: AppHandle, file: State<SettingsFile>) -> Result<(), AppError> {
+    fs::create_dir_all(file.folder())?;
+    app.opener()
+        .open_path(file.folder().to_string_lossy(), None::<&str>)?;
     Ok(())
 }

@@ -9,6 +9,7 @@ use std::{
 };
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use specta::Type;
 use tauri::AppHandle;
 
@@ -20,9 +21,10 @@ use crate::{
 /// Every setting, and its default. To add one, add a field, and its value to `default`.
 /// A file from before it was added gets the default.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
-#[serde(default, rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub struct Settings {
     pub theme: Theme,
+    pub examples: Examples,
 }
 
 // Written out, so that every default is in one place
@@ -31,6 +33,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             theme: Theme::System,
+            examples: Examples::default(),
         }
     }
 }
@@ -41,6 +44,53 @@ pub enum Theme {
     System,
     Light,
     Dark,
+}
+
+/// Settings that do nothing. There's one for each kind of control, to show how it's done.
+/// In a real app, take them out, with `ExampleSettings.tsx`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Examples {
+    pub rinse_first: bool,
+    pub water: Water,
+    pub sink_name: String,
+    pub plates: u32,
+    pub days: Vec<Day>,
+    /// The folder's path, or none if one hasn't been chosen
+    pub cupboard: Option<String>,
+}
+
+impl Default for Examples {
+    fn default() -> Self {
+        Self {
+            rinse_first: true,
+            water: Water::Hot,
+            sink_name: "Kitchen".into(),
+            plates: 12,
+            days: vec![Day::Saturday, Day::Sunday],
+            cupboard: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum Water {
+    Cold,
+    Warm,
+    Hot,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum Day {
+    Monday,
+    Tuesday,
+    Wednesday,
+    Thursday,
+    Friday,
+    Saturday,
+    Sunday,
 }
 
 /// The settings as a window first gets them
@@ -85,6 +135,11 @@ impl SettingsFile {
         self.loaded.lock().unwrap().clone()
     }
 
+    /// The folder it's in, which may not be there until something's been saved
+    pub fn folder(&self) -> &Path {
+        self.path.parent().expect("a file is in a folder")
+    }
+
     pub fn save(&self, settings: Settings) -> Result<(), AppError> {
         if !self.can_save {
             return Err(AppError {
@@ -103,9 +158,29 @@ impl SettingsFile {
 
 fn read(path: &Path) -> io::Result<Settings> {
     match fs::read_to_string(path) {
-        Ok(json) => Ok(serde_json::from_str(&json)?),
+        Ok(json) => Ok(with_defaults(serde_json::from_str(&json)?)?),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Settings::default()),
         Err(error) => Err(error),
+    }
+}
+
+/// Settings with a file's values in place of the defaults. Any it lacks keep theirs.
+///
+/// `#[serde(default)]` does the same, but makes every setting optional in the TypeScript.
+fn with_defaults(file: Value) -> serde_json::Result<Settings> {
+    let mut settings = serde_json::to_value(Settings::default())?;
+    put_over(&mut settings, file);
+    serde_json::from_value(settings)
+}
+
+fn put_over(below: &mut Value, above: Value) {
+    match (below, above) {
+        (Value::Object(below), Value::Object(above)) => {
+            for (name, value) in above {
+                put_over(below.entry(name).or_insert(Value::Null), value);
+            }
+        }
+        (below, above) => *below = above,
     }
 }
 
@@ -134,7 +209,10 @@ mod tests {
     use super::*;
 
     fn dark() -> Settings {
-        Settings { theme: Theme::Dark }
+        Settings {
+            theme: Theme::Dark,
+            ..Settings::default()
+        }
     }
 
     #[test]
@@ -154,10 +232,16 @@ mod tests {
     fn a_setting_the_file_lacks_has_its_default() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("settings.json");
-        fs::write(&path, r#"{ "somethingOld": true }"#).unwrap();
+        fs::write(
+            &path,
+            r#"{ "somethingOld": true, "examples": { "plates": 3 } }"#,
+        )
+        .unwrap();
 
         let loaded = SettingsFile::open(path).get();
-        assert_eq!(loaded.settings, Settings::default());
+        let mut expected = Settings::default();
+        expected.examples.plates = 3;
+        assert_eq!(loaded.settings, expected);
         assert_eq!(loaded.problem, None);
     }
 

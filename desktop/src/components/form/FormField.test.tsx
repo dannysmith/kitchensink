@@ -1,3 +1,4 @@
+import { SettingRow } from '@/components/settings/SettingRow'
 import { screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +10,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { renderWithProviders } from '@/test/render'
 
 import { FormField } from './FormField'
-import { SettingRow } from './Settings'
 
 // Each control has to pick these up from the field by itself, so a new one that
 // doesn't would go unlabelled without anything else noticing

@@ -12,7 +12,7 @@ import {
 import { LINUX_MENU, MAC_MENU, type SystemItem } from '@/config/menu'
 import { findCommand, useCommandStore } from '@/stores/commandStore'
 
-import { type Command, runCommand } from './commands'
+import { type Command, runCommandById } from './commands'
 import { logCaught } from './log-uncaught'
 
 /** A command's menu item, and how it looks now. */
@@ -137,7 +137,6 @@ async function clicked(id: string) {
   const shown = commandItems.get(id)
   if (shown?.item instanceof CheckMenuItem) shown.checked = !shown.checked
 
-  const command = findCommand(id)
-  if (command) await runCommand(command)
+  await runCommandById(id)
   await sync()
 }

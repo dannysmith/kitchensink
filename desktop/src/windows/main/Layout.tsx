@@ -13,6 +13,7 @@ import { useSettingsProblem } from '@/hooks/useSettingsProblem'
 import { useSidebarPanel } from '@/hooks/useSidebarPanel'
 
 import { Commands } from './Commands'
+import { Dialogs } from './Dialogs'
 import { LeftSidebar } from './LeftSidebar'
 import { MainArea } from './MainArea'
 import { RightSidebar } from './RightSidebar'
@@ -37,6 +38,7 @@ export function Layout() {
       {import.meta.env.DEV && <CrashOn event="debug:crash-window" />}
       <Toaster />
       <Commands />
+      <Dialogs />
       <TitleBar />
       <ResizablePanelGroup
         className="bg-background"

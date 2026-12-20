@@ -2,6 +2,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import {
   BookOpenIcon,
+  FolderCogIcon,
   KeyboardIcon,
   MaximizeIcon,
   MonitorIcon,
@@ -9,6 +10,7 @@ import {
   PanelLeftIcon,
   PanelRightIcon,
   ScrollTextIcon,
+  SettingsIcon,
   SunIcon,
 } from 'lucide-react'
 
@@ -107,6 +109,23 @@ export function useAppCommands() {
       shortcut: 'Mod+/',
       keywords: 'keys hotkeys',
       run: () => useUiStore.getState().showDialog('shortcuts'),
+    },
+    settings: {
+      label: 'Settings…',
+      group: 'View',
+      icon: SettingsIcon,
+      shortcut: 'Mod+,',
+      keywords: 'preferences options',
+      run: () => useUiStore.getState().showDialog('settings'),
+    },
+    'open-settings-folder': {
+      label: 'Open Settings Folder',
+      group: 'Help',
+      icon: FolderCogIcon,
+      keywords: 'preferences file',
+      run: async () => {
+        await commands.openSettingsFolder()
+      },
     },
     'open-log-folder': {
       label: 'Open Log Folder',

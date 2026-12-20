@@ -33,6 +33,8 @@ export const MAC_MENU: Submenu[] = [
     items: [
       'About',
       'Separator',
+      'settings',
+      'Separator',
       'Services',
       'Separator',
       'Hide',
@@ -58,7 +60,7 @@ export const MAC_MENU: Submenu[] = [
 /** Without the system's items that only a Mac has. They'd be there, but grey. */
 export const LINUX_MENU: Submenu[] = [
   { label: 'File', items: ['quit'] },
-  EDIT,
+  { ...EDIT, items: [...EDIT.items, 'Separator', 'settings'] },
   {
     label: 'View',
     items: [...VIEW, 'Separator', ...THEME, 'Separator', 'toggle-full-screen'],
@@ -74,5 +76,5 @@ export const WINDOWS_MENU: AppCommandId[][] = [
   [...VIEW, 'toggle-full-screen'],
   THEME,
   [...HELP, 'open-log-folder'],
-  ['quit'],
+  ['settings', 'quit'],
 ]

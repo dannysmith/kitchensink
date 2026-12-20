@@ -9,15 +9,24 @@ import { useUiStore } from '@/stores/uiStore'
 import { renderWithProviders } from '@/test/render'
 
 import { Commands } from './Commands'
+import { Dialogs } from './Dialogs'
 
 vi.mock('@/lib/menu', () => ({ connectMenu: () => () => {} }))
+
+const renderWindow = () =>
+  renderWithProviders(
+    <>
+      <Commands />
+      <Dialogs />
+    </>
+  )
 
 const MOD = detectPlatform() === 'mac' ? 'Meta' : 'Control'
 const press = (key: string) => userEvent.keyboard(`{${MOD}>}${key}{/${MOD}}`)
 const { sidebars } = useUiStore.getState()
 
 it('finds a command by typing, and runs it', async () => {
-  renderWithProviders(<Commands />)
+  renderWindow()
   await press('k')
   await userEvent.type(await screen.findByRole('combobox'), 'right side{Enter}')
 
@@ -26,7 +35,7 @@ it('finds a command by typing, and runs it', async () => {
 })
 
 it('closes the palette with the shortcut that opened it', async () => {
-  renderWithProviders(<Commands />)
+  renderWindow()
   await press('k')
   expect(await screen.findByRole('combobox')).toHaveFocus()
   await press('k')
@@ -34,7 +43,7 @@ it('closes the palette with the shortcut that opened it', async () => {
 })
 
 it('runs a command from its shortcut, and says what it would do next', async () => {
-  renderWithProviders(<Commands />)
+  renderWindow()
   await press('1')
   expect(useUiStore.getState().sidebars).toEqual({ ...sidebars, left: false })
 
@@ -46,7 +55,7 @@ it('runs a command from its shortcut, and says what it would do next', async () 
 
 it("keeps a command that can't be run out of reach", async () => {
   const run = vi.fn()
-  renderWithProviders(<Commands />)
+  renderWindow()
   useCommandStore.getState().setList('test', {
     'smash-plate': {
       label: 'Smash a Plate',

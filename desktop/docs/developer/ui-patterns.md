@@ -7,9 +7,10 @@ The styleguide shows every component below in each of its states (`styling.md` s
 | Folder                 | What's in it                                                          |
 | ---------------------- | --------------------------------------------------------------------- |
 | `components/ui/`       | shadcn's components, in kebab-case files, close to how shadcn has them |
-| `components/controls/` | Our own controls: `IconButton`, `IconTabsList`, `Shortcut`, `TagInput` |
+| `components/settings/` | The settings dialog, its panes, and the rows and inputs they're made of |
+| `components/controls/` | Our own controls: `FolderPicker`, `IconButton`, `IconTabsList`, `Shortcut`, `TagInput` |
 | `components/commands/` | The command palette and the list of shortcuts                         |
-| `components/form/`     | What goes round a control in a form or in settings                    |
+| `components/form/`     | What goes round a control in a form                                   |
 | `components/errors/`   | Error boundaries, and what they show                                  |
 | `components/<feature>/`| Everything else, by feature                                           |
 
@@ -35,6 +36,8 @@ Some have changes that adding them again would lose:
 - `tabs` passes its orientation to Base UI, for the arrow keys.
 - `combobox` names the button that removes a tag.
 - The dialogs dim the window with `--overlay`.
+- `alert-dialog`'s action closes it, as cancelling does.
+- `toggle` shows that it's on with `--active`.
 
 ## Forms
 
@@ -61,6 +64,8 @@ Some have changes that adding them again would lose:
 - **There's no form library.** A field reads its value from state and writes it back. React Hook Form and Zustand together looped for ever in Astro Editor.
 
 `SettingGroup` and `SettingRow` do the same for settings, with the control at the end of the row, or under the label where it's narrow.
+
+**A setting is saved as soon as it's changed,** so there's no Save button. For one that's typed, use `SettingInput` or `SettingNumber`. They save once, on Enter or when the user leaves the field, and also if the dialog closes or the app quits first. `useDraft` is how, for any other control that needs it.
 
 ## Telling the user something
 

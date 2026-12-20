@@ -3,11 +3,11 @@ import { create } from 'zustand'
 import { beforeQuit } from '@/lib/before-quit'
 import {
   commands,
-  defaultSettings,
   events,
   type LoadedSettings,
   type Settings,
 } from '@/lib/bindings'
+import { DEFAULT_SETTINGS } from '@/lib/default-settings'
 import { logCaught } from '@/lib/log-uncaught'
 import { toastError } from '@/lib/toast'
 
@@ -19,7 +19,7 @@ interface SettingsActions {
 /** This window's copy of the settings, which Rust holds and keeps in a file. */
 export const useSettingsStore = create<LoadedSettings & SettingsActions>(
   (set, get) => ({
-    settings: defaultSettings,
+    settings: DEFAULT_SETTINGS,
     problem: null,
 
     change(changes) {

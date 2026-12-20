@@ -18,6 +18,8 @@ export const commands = {
 	/** The page's answer to `QuitRequested`: whether to quit. Without one, it quits now */
 	answerQuit: (quit: boolean, options?: InvokeOptions) => __TAURI_INVOKE<void>("answer_quit", { quit }, options),
 	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<LoadedSettings>("get_settings", undefined, options),
+	/** Shows the folder the settings are in, in Finder or its equivalent */
+	openSettingsFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_settings_folder", undefined, options),
 	/**
 	 * Saves the settings, follows them, and tells the other windows. The one that asked
 	 * has them already, and may have changed them again since
@@ -79,7 +81,7 @@ export const tauriEvents = {
 };
 
 /* Constants */
-export const defaultSettings = {"theme":"system"} as const;
+export const defaultSettings = {"examples":{"cupboard":null,"days":["saturday","sunday"],"plates":12,"rinseFirst":true,"sinkName":"Kitchen","water":"hot"},"theme":"system"} as const;
 
 /* Types */
 /**
@@ -90,6 +92,8 @@ export type AppError = {
 	kind: ErrorKind,
 	message: string,
 };
+
+export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 
 /**
  *  What went wrong, for a front end that does something different about each. Add a
@@ -102,6 +106,20 @@ export type ErrorKind =
 "couldNotSave" | 
 /**  Nothing the user did, and nothing they can put right */
 "unexpected";
+
+/**
+ *  Settings that do nothing. There's one for each kind of control, to show how it's done.
+ *  In a real app, take them out, with `ExampleSettings.tsx`.
+ */
+export type Examples = {
+	rinseFirst: boolean,
+	water: Water,
+	sinkName: string,
+	plates: number,
+	days: Day[],
+	/**  The folder's path, or none if one hasn't been chosen */
+	cupboard?: string | null,
+};
 
 /**  The settings as a window first gets them */
 export type LoadedSettings = {
@@ -121,7 +139,8 @@ export type QuitRequested = null;
  *  A file from before it was added gets the default.
  */
 export type Settings = {
-	theme?: Theme,
+	theme: Theme,
+	examples: Examples,
 };
 
 /**  The settings changed. Sent to every window but the one that changed them. */
@@ -140,6 +159,8 @@ export type ShowToast = {
 export type Theme = "system" | "light" | "dark";
 
 export type ToastKind = "info" | "success" | "warning" | "error";
+
+export type Water = "cold" | "warm" | "hot";
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
@@ -177,6 +198,7 @@ export type MockCommandHandlers = {
     quit: () => void | Promise<void>,
     answerQuit: (args: { quit: boolean }) => void | Promise<void>,
     getSettings: () => LoadedSettings | Promise<LoadedSettings>,
+    openSettingsFolder: () => null | Promise<null>,
     saveSettings: (args: { settings: Settings }) => null | Promise<null>,
     debugFail: () => null | Promise<null>,
     debugLookLike: (args: { platform: string }) => null | Promise<null>,
@@ -272,6 +294,7 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
             case "quit": calls.push({ command: "quit", args }); return mockCommandHandler(mockHandlers.quit, "quit", args);
             case "answer_quit": calls.push({ command: "answerQuit", args }); return mockCommandHandler(mockHandlers.answerQuit, "answer_quit", args);
             case "get_settings": calls.push({ command: "getSettings", args }); return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);
+            case "open_settings_folder": calls.push({ command: "openSettingsFolder", args }); return mockCommandHandler(mockHandlers.openSettingsFolder, "open_settings_folder", args);
             case "save_settings": calls.push({ command: "saveSettings", args }); return mockCommandHandler(mockHandlers.saveSettings, "save_settings", args);
             case "debug_fail": calls.push({ command: "debugFail", args }); return mockCommandHandler(mockHandlers.debugFail, "debug_fail", args);
             case "debug_look_like": calls.push({ command: "debugLookLike", args }); return mockCommandHandler(mockHandlers.debugLookLike, "debug_look_like", args);

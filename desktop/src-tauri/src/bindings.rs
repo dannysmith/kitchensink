@@ -22,6 +22,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             commands::app::quit,
             commands::app::answer_quit,
             commands::settings::get_settings,
+            commands::settings::open_settings_folder,
             commands::settings::save_settings,
             #[cfg(debug_assertions)]
             commands::debug::debug_fail,

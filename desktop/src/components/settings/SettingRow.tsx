@@ -1,7 +1,7 @@
 import { Field } from '@base-ui/react/field'
 import type { ReactNode } from 'react'
 
-import { FieldMessage } from './FormField'
+import { FieldMessage } from '@/components/form/FormField'
 
 /** A titled box of `SettingRow`s. */
 export function SettingGroup({

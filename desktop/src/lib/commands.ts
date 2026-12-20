@@ -1,6 +1,8 @@
 import type { HotkeyChord } from '@tanstack/react-hotkeys'
 import type { LucideIcon } from 'lucide-react'
 
+import { findCommand } from '@/stores/commandStore'
+
 import { toastError } from './toast'
 
 /**
@@ -39,6 +41,12 @@ export async function runCommand(command: Command) {
   } catch (error) {
     toastError(`“${command.label}” didn't work`, error)
   }
+}
+
+/** Runs the command with an id, if there is one. */
+export async function runCommandById(id: string) {
+  const command = findCommand(id)
+  if (command) await runCommand(command)
 }
 
 /** Puts commands under their headings, in the order each heading first comes up. */

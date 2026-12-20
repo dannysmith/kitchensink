@@ -135,12 +135,12 @@ pub fn on_event(app: &AppHandle, event: &RunEvent) {
 /// On a Mac, closing the window leaves the app running, and the Dock brings it back.
 #[cfg(target_os = "macos")]
 fn close(app: &AppHandle, window: WebviewWindow) {
-    window_state::save(app);
     if window.is_fullscreen().unwrap_or(false) {
         // Hiding it now would leave the screen it filled behind, empty
         HIDE_AFTER_FULL_SCREEN.store(true, Ordering::Relaxed);
         let _ = window.set_fullscreen(false);
     } else {
+        window_state::save(app);
         let _ = window.hide();
     }
 }
@@ -167,6 +167,9 @@ fn hide_after_full_screen(window: &WebviewWindow) -> tauri::Result<()> {
             let window = window.clone();
             // Once everything else that's been told has dealt with it
             DispatchQueue::main().exec_async(move || {
+                // Only now, or the window would be full screen the next time
+                window_state::track(&window);
+                window_state::save(window.app_handle());
                 let _ = window.hide();
             });
         }

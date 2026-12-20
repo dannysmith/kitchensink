@@ -14,6 +14,8 @@ A dev build's identifier ends in `.dev`, so it has settings of its own.
 
 **To add a setting,** add a field to `Settings` in `src-tauri/src/settings.rs`, and its default below. Then run `bun run bindings`. The defaults are generated into the TypeScript, so that's the only place they're written. If the app has to do something when it changes, do it in `apply`.
 
+Give it a control in one of the panes in `src/components/settings/`. `ExampleSettings.tsx` has one of each kind to copy from. Its settings do nothing, and they're kept together under `examples` so they're easy to take out. A new pane goes in `src/config/settings-panes.ts`.
+
 **To read one,** use `useSettingsStore(state => state.settings.theme)`. **To change one,** use `useSettingsStore.getState().change({ theme: 'dark' })`. Then:
 
 1. The store changes at once, so the window shows it straight away.

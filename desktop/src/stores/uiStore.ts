@@ -3,7 +3,7 @@ import { create } from 'zustand'
 export type Side = 'left' | 'right'
 
 /** The window's own dialogs. There's only ever one open */
-type Dialog = 'palette' | 'shortcuts'
+type Dialog = 'palette' | 'settings' | 'shortcuts'
 
 interface UiState {
   /** Which sidebars are showing */
