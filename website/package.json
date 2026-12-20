@@ -15,7 +15,8 @@
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "knip": "knip"
+    "knip": "knip",
+    "release-pages": "bun scripts/generate-release-pages.ts"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.3",

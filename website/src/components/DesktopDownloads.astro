@@ -1,0 +1,26 @@
+---
+// Every download of the desktop app, for the installation page
+import { DESKTOP_DOWNLOADS, GITHUB_REPO } from '@/consts'
+import { isReleased } from '@/releases'
+
+const released = await isReleased('desktop')
+---
+
+{released ? (
+  <>
+    <ul>
+      {DESKTOP_DOWNLOADS.map(({ name, href, detail }) => (
+        <li>
+          <a href={href}>{name}</a>: {detail}
+        </li>
+      ))}
+    </ul>
+    <p>
+      It offers each new version as it's released. Every version is on{' '}
+      <a href={`${GITHUB_REPO}/releases`}>GitHub</a>, with a
+      <code>SHA256SUMS</code> file to check a download against.
+    </p>
+  </>
+) : (
+  <p>It hasn't been released yet.</p>
+)}

@@ -1,0 +1,63 @@
+name: Publish release notes
+
+# Gives each published release a page on the website, with its notes, by running
+# website/scripts/generate-release-pages.ts, committing what it writes, and deploying
+# the site. The script skips releases that have a page, so every run is safe.
+#
+# A release published by hand starts it. One made by another workflow doesn't, because
+# a workflow's token can't start others, so that workflow has to start this one itself.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-release-notes
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to commit the pages to main
+  actions: write # to start deploy-website.yml
+
+jobs:
+  publish:
+    # A test build is published too, and has no page
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: website/package.json
+
+      - name: Write the new pages
+        working-directory: website
+        run: bun run release-pages
+
+      - name: Commit them
+        id: commit
+        run: |
+          git add website/src/content/docs/releases
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Add release pages to the website'
+          git pull --rebase origin main
+          git push origin main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # The push doesn't start deploy-website.yml by itself, for the reason above. A run
+      # started by hand always deploys, which retries a deploy that failed after its
+      # pages were committed
+      - name: Deploy the website
+        if: steps.commit.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: gh workflow run deploy-website.yml --ref main

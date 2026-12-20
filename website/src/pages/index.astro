@@ -2,8 +2,16 @@
 import { Image } from 'astro:assets'
 
 import icon from '@/assets/icon.png'
-import { DESCRIPTION, GITHUB_REPO } from '@/consts'
+import { DESCRIPTION, DESKTOP_DOWNLOADS, GITHUB_REPO } from '@/consts'
 import Layout from '@/layouts/Layout.astro'
+import { isReleased } from '@/releases'
+
+const released = await isReleased('desktop')
+// One for each platform. The visitor sees theirs
+const downloads = DESKTOP_DOWNLOADS.filter(
+  (download, i) =>
+    DESKTOP_DOWNLOADS.findIndex(({ os }) => os === download.os) === i
+)
 
 const products = [
   {
@@ -41,6 +49,15 @@ const products = [
 
 <Layout title="Kitchen Sink" description={DESCRIPTION}>
   <main class="container">
+    <script is:inline>
+      // Before the buttons are drawn, so only the visitor's platform's shows
+      const agent = navigator.userAgent
+      document.documentElement.dataset.os = agent.includes('Windows')
+        ? 'windows'
+        : agent.includes('Linux') && !agent.includes('Android')
+          ? 'linux'
+          : 'mac'
+    </script>
     <section class="hero">
       <Image
         src={icon}
@@ -57,14 +74,38 @@ const products = [
         it, and hardly any app.
       </p>
       <div class="actions">
-        <a class="button" data-variant="primary" href="/getting-started/">
+        {released &&
+          downloads.map(({ os, name, href }) => (
+            <a
+              class="button download"
+              data-variant="primary"
+              data-os={os}
+              href={href}
+            >
+              Download for {name}
+            </a>
+          ))}
+        <a
+          class="button"
+          data-variant={released ? undefined : 'primary'}
+          href="/getting-started/"
+        >
           Read the docs
         </a>
         <a class="button" href={GITHUB_REPO}>
           View on GitHub
         </a>
       </div>
-      <p class="note">There's nothing to download yet.</p>
+      <p class="note">
+        {released ? (
+          <>
+            The desktop app is for macOS, Windows and Linux. Every download is
+            on <a href="/installation/">Installation</a>.
+          </>
+        ) : (
+          "There's nothing to download yet."
+        )}
+      </p>
     </section>
 
     <section class="products">
@@ -141,6 +182,17 @@ const products = [
   .note {
     color: var(--text-muted);
     font-size: 0.875rem;
+  }
+
+  /* Only the one for the visitor's platform, or for a Mac without JavaScript */
+  .download {
+    display: none;
+  }
+  :global(:root:not([data-os])) .download[data-os='mac'],
+  :global(:root[data-os='mac']) .download[data-os='mac'],
+  :global(:root[data-os='windows']) .download[data-os='windows'],
+  :global(:root[data-os='linux']) .download[data-os='linux'] {
+    display: revert;
   }
 
   .products {
