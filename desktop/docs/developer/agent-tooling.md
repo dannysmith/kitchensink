@@ -31,6 +31,11 @@ The dev window is usually behind others, and WebKit does less for a window nobod
 - **`idle`** waits for queries to finish, then skips to the end of every animation. Everything in `page.ts` does this before and after it acts.
 - **`withFrames`** makes animation frames run during a call anyway, because Base UI waits for one before it opens or closes a popup. The CLI calls everything inside it. `eval` doesn't, so use `click` and `key` for popups.
 
+## Things to know
+
+- **`eval` can't change a store by importing it.** Once Vite has hot-reloaded a file, importing it again gets a second copy, and the window goes on using the first. Add an action to the window's `dev.ts`, or use one that's there.
+- **`theme` changes the setting,** as the user would. `shot` only changes the window, and puts it back.
+
 ## What it can't do
 
 - **Native UI** can't be seen or clicked: menus, file pickers, the traffic lights, and whatever shows through the window. Pictures are of the page only.

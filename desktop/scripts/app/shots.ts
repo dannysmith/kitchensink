@@ -18,6 +18,7 @@ export async function takeShots(
   { themes, size, out }: ShotOptions
 ) {
   const before = await windowInfo()
+  const { themeSetting } = await callPage('describePage')
   const now = size ? await call('POST /window', { size }) : before
   // 20261220-021354, the same for every shot in a run
   const time = new Date()
@@ -41,7 +42,7 @@ export async function takeShots(
   } finally {
     await callPage('holdStill', false)
     await call('POST /window', {
-      theme: 'system',
+      theme: themeSetting,
       ...(size && { size: [before.width, before.height] }),
     })
   }

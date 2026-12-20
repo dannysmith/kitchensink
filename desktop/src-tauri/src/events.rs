@@ -5,6 +5,12 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri_specta::Event;
 
+use crate::settings::Settings;
+
+/// The settings changed. Sent to every window but the one that changed them.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct SettingsChanged(pub Settings);
+
 /// A message for the main window to show in its corner. It's for something that
 /// happens by itself. A command that fails returns an error, and its caller says so.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]

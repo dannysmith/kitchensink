@@ -1,3 +1,6 @@
+import { useSettingsStore } from '@/stores/settingsStore'
+
+import type { Theme } from '../bindings'
 import { queryClient } from '../query-client'
 import { nextFrame, sleep } from './frames'
 import { keyEventInit } from './keys'
@@ -55,6 +58,11 @@ export const pageApi = {
     await pageApi.idle()
   },
 
+  /** Changes the theme setting, as the user would. */
+  async setTheme(theme: Theme) {
+    await useSettingsStore.getState().change({ theme })
+  },
+
   /** What can be said about any page. */
   describePage() {
     const focused = document.activeElement
@@ -62,6 +70,7 @@ export const pageApi = {
       page: location.pathname + location.search,
       viewport: `${innerWidth}x${innerHeight}`,
       theme: pageTheme(),
+      themeSetting: useSettingsStore.getState().settings.theme,
       focused:
         focused && focused !== document.body ? describe(focused) : 'nothing',
       dialogs: [...document.querySelectorAll(DIALOGS)].map(labelOf),

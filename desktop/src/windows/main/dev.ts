@@ -1,5 +1,6 @@
 import { installAgentBridge } from '@/lib/agent-bridge/install'
 import { BREAKAGES, type Breakage } from '@/lib/debug'
+import { useUiStore } from '@/stores/uiStore'
 
 /** What agents can do in this window, for the commands in `scripts/app/commands/app.ts`. */
 export const agentActions = {
@@ -9,4 +10,7 @@ export const agentActions = {
   },
 }
 
-installAgentBridge({ actions: agentActions })
+installAgentBridge({
+  state: { sidebars: () => useUiStore.getState().sidebars },
+  actions: agentActions,
+})

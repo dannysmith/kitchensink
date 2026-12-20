@@ -35,9 +35,9 @@ expect(await screen.findByText('Version 1.2.3')).toBeInTheDocument()
 expect(rust.calls).toEqual([{ command: 'getAppVersion', args: {} }])
 ```
 
-A stub that throws makes the command fail. Calling `mockCommands` again replaces every earlier stub.
+A stub that rejects makes the command fail. Rust's errors are plain objects with a `kind` and a `message`, as in `settingsStore.test.ts`. Calling `mockCommands` again replaces every earlier stub.
 
-The log plugin is faked for every test, so logging does nothing. Check what was logged with `expect(logError).toHaveBeenCalledWith(…)`. Fake any other plugin with `vi.mock` in the test that needs it.
+Every store goes back to how it started after each test. The log plugin is faked for every test, so logging does nothing. Check what was logged with `expect(logError).toHaveBeenCalledWith(…)`. Fake any other plugin with `vi.mock` in the test that needs it.
 
 ## Where they go
 

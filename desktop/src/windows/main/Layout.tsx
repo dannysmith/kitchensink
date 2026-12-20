@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/resizable'
 import { Toaster } from '@/components/ui/sonner'
 import { useRustToasts } from '@/hooks/useRustToasts'
+import { useSettingsProblem } from '@/hooks/useSettingsProblem'
+import { useSidebarPanel } from '@/hooks/useSidebarPanel'
 
 import { LeftSidebar } from './LeftSidebar'
 import { MainArea } from './MainArea'
@@ -22,7 +24,11 @@ export function Layout() {
     storage: localStorage,
   })
 
+  const left = useSidebarPanel('left')
+  const right = useSidebarPanel('right')
+
   useRustToasts()
+  useSettingsProblem()
 
   // Sizes are percentages unless they say px
   return (
@@ -39,23 +45,25 @@ export function Layout() {
           defaultSize="20"
           minSize="200px"
           maxSize="35"
+          {...left.panel}
         >
           <ErrorBoundary>
             <LeftSidebar />
           </ErrorBoundary>
         </ResizablePanel>
-        <ResizableHandle />
+        <ResizableHandle {...left.handle} />
         <ResizablePanel id="main-area" minSize="30">
           <ErrorBoundary>
             <MainArea />
           </ErrorBoundary>
         </ResizablePanel>
-        <ResizableHandle />
+        <ResizableHandle {...right.handle} />
         <ResizablePanel
           id="right-sidebar"
           defaultSize="25"
           minSize="200px"
           maxSize="40"
+          {...right.panel}
         >
           <ErrorBoundary>
             <RightSidebar />

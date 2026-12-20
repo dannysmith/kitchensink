@@ -6,12 +6,16 @@ mod commands;
 mod dev_identity;
 mod error;
 mod events;
+mod files;
 mod logging;
+mod settings;
 
-use tauri::RunEvent;
+use tauri::{Manager, RunEvent};
 // Only the agent bridge uses it. Cargo would warn about that in a release build
 #[cfg(not(debug_assertions))]
 use tiny_http as _;
+
+use settings::SettingsFile;
 
 pub fn run() {
     let context = tauri::generate_context!();
@@ -32,6 +36,11 @@ pub fn run() {
         .setup(move |app| {
             bindings.mount_events(app)?;
             logging::log_start(app);
+
+            let settings = SettingsFile::open(app.path().app_config_dir()?.join("settings.json"));
+            settings::apply(app.handle(), &settings.get().settings);
+            app.manage(settings);
+
             #[cfg(debug_assertions)]
             {
                 dev_identity::set_title(app)?;

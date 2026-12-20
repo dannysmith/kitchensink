@@ -11,6 +11,12 @@ export const commands = {
 	getAppVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_app_version", undefined, options),
 	/** Shows the folder the logs are in, in Finder or its equivalent */
 	openLogFolder: (options?: InvokeOptions) => __TAURI_INVOKE<null>("open_log_folder", undefined, options),
+	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<LoadedSettings>("get_settings", undefined, options),
+	/**
+	 * Saves the settings, follows them, and tells the other windows. The one that asked
+	 * has them already, and may have changed them again since
+	 */
+	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	debugFail: (options?: InvokeOptions) => __TAURI_INVOKE<null>("debug_fail", undefined, options),
 	/**
 	 * Panics on a thread of its own, which a dev build survives. A release build
@@ -23,6 +29,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	settingsChanged: makeEvent<SettingsChanged, SettingsChanged>("settings-changed"),
 	showToast: makeEvent<ShowToast, ShowToast>("show-toast"),
 };
 
@@ -62,6 +69,9 @@ export const tauriEvents = {
 	dragLeave: makeEvent<null>("tauri://drag-leave"),
 };
 
+/* Constants */
+export const defaultSettings = {"theme":"system"} as const;
+
 /* Types */
 /**
  *  Reaches the front end as it is, so the message is one the user can read. A
@@ -79,8 +89,28 @@ export type AppError = {
 export type ErrorKind = 
 /**  Something outside the app couldn't be opened */
 "couldNotOpen" | 
+/**  Something couldn't be written to disk */
+"couldNotSave" | 
 /**  Nothing the user did, and nothing they can put right */
 "unexpected";
+
+/**  The settings as a window first gets them */
+export type LoadedSettings = {
+	settings: Settings,
+	/**  What went wrong with the file, if something did, to tell the user */
+	problem?: string | null,
+};
+
+/**
+ *  Every setting, and its default. To add one, add a field, and its value to `default`.
+ *  A file from before it was added gets the default.
+ */
+export type Settings = {
+	theme?: Theme,
+};
+
+/**  The settings changed. Sent to every window but the one that changed them. */
+export type SettingsChanged = Settings;
 
 /**
  *  A message for the main window to show in its corner. It's for something that
@@ -91,6 +121,8 @@ export type ShowToast = {
 	message: string,
 	description?: string | null,
 };
+
+export type Theme = "system" | "light" | "dark";
 
 export type ToastKind = "info" | "success" | "warning" | "error";
 
@@ -126,6 +158,8 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 export type MockCommandHandlers = {
     getAppVersion: () => string | Promise<string>,
     openLogFolder: () => null | Promise<null>,
+    getSettings: () => LoadedSettings | Promise<LoadedSettings>,
+    saveSettings: (args: { settings: Settings }) => null | Promise<null>,
     debugFail: () => null | Promise<null>,
     debugPanic: () => void | Promise<void>,
     debugToast: () => null | Promise<null>,
@@ -215,6 +249,8 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
         switch (cmd) {
             case "get_app_version": calls.push({ command: "getAppVersion", args }); return mockCommandHandler(mockHandlers.getAppVersion, "get_app_version", args);
             case "open_log_folder": calls.push({ command: "openLogFolder", args }); return mockCommandHandler(mockHandlers.openLogFolder, "open_log_folder", args);
+            case "get_settings": calls.push({ command: "getSettings", args }); return mockCommandHandler(mockHandlers.getSettings, "get_settings", args);
+            case "save_settings": calls.push({ command: "saveSettings", args }); return mockCommandHandler(mockHandlers.saveSettings, "save_settings", args);
             case "debug_fail": calls.push({ command: "debugFail", args }); return mockCommandHandler(mockHandlers.debugFail, "debug_fail", args);
             case "debug_panic": calls.push({ command: "debugPanic", args }); return mockCommandHandler(mockHandlers.debugPanic, "debug_panic", args);
             case "debug_toast": calls.push({ command: "debugToast", args }); return mockCommandHandler(mockHandlers.debugToast, "debug_toast", args);

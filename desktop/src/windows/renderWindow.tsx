@@ -5,10 +5,13 @@ import '@/styles/index.css'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import { Providers } from '@/components/Providers'
 import { logCaught, logUncaughtErrors } from '@/lib/log-uncaught'
+import { connectSettings } from '@/stores/settingsStore'
 
 /** Starts a window. Every window's entry point calls it with what the window shows. */
-export function renderWindow(content: ReactNode) {
+export async function renderWindow(content: ReactNode) {
   logUncaughtErrors()
+  // First, so nothing is ever drawn with the wrong ones
+  await connectSettings()
 
   createRoot(document.getElementById('root')!, {
     onCaughtError: logFromReact('Error in a component'),

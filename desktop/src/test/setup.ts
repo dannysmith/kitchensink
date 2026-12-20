@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { clearMocks } from '@tauri-apps/api/mocks'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
+import type { StateCreator } from 'zustand'
 
 import { mockCommands } from '@/lib/bindings'
 import { queryClient } from '@/lib/query-client'
@@ -10,6 +11,20 @@ import { queryClient } from '@/lib/query-client'
 vi.mock('@tauri-apps/plugin-log', () => {
   const log = () => vi.fn(() => Promise.resolve())
   return { debug: log(), info: log(), warn: log(), error: log() }
+})
+
+// Every store goes back to how it started after each test
+const resetStores = vi.hoisted(() => new Set<() => void>())
+vi.mock('zustand', async importOriginal => {
+  const zustand = await importOriginal<typeof import('zustand')>()
+  return {
+    ...zustand,
+    create(creator: StateCreator<unknown>) {
+      const store = zustand.create(creator)
+      resetStores.add(() => store.setState(store.getInitialState(), true))
+      return store
+    },
+  }
 })
 
 // Every test starts with a fake Rust side that rejects any command the test
@@ -21,6 +36,7 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup()
   queryClient.clear()
+  for (const reset of resetStores) reset()
   // Components stop listening to Rust's events a moment after they're removed, and the
   // fake has to still be there
   await new Promise(resolve => setTimeout(resolve))

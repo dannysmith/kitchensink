@@ -28,6 +28,8 @@ Rust, in `src-tauri/src/`:
 | --------------- | -------------------------------------------------------------------------- |
 | `lib.rs`        | Starts the app. Nothing else                                               |
 | `commands/`     | What the front end can call, with a file for each area                     |
+| `settings.rs`   | The settings, and the file they're in. See `app-data.md`                   |
+| `files.rs`      | Writing files so that a crash can't break one                              |
 | `events.rs`     | What Rust tells the front end without being asked                          |
 | `bindings.rs`   | The list of commands and events, and the TypeScript generated from it      |
 | `error.rs`      | What a command returns when it fails                                       |
@@ -55,6 +57,28 @@ To send the front end something it didn't ask for, add an event to `events.rs` a
 Types that cross over derive `specta::Type`. Keep 64-bit integers out of them, because JavaScript can't hold the large ones.
 
 tauri-specta, specta and specta-typescript are release candidates that can break between versions. They're pinned in `Cargo.toml`, and go up together.
+
+## State
+
+Where the data comes from decides where it lives:
+
+| The data                                                          | Where it lives    |
+| ----------------------------------------------------------------- | ----------------- |
+| Read from Rust, such as the app's version                         | TanStack Query    |
+| The app's own, and shared: what's showing, what's selected        | A Zustand store   |
+| One component's own, such as what's typed in a field              | `useState`        |
+
+Settings are the exception. They come from Rust but live in a store, because a change shows before it's saved. `app-data.md` has how.
+
+**Stores** are one to a file, called `use<Thing>Store`, with their actions inside. `uiStore` is the one to copy. Split them by how often they change.
+
+- **Select each value:** `useUiStore(state => state.sidebars.left)`. Destructuring the store renders the component again whenever anything in it changes.
+- **Read with `getState()` outside rendering,** in event handlers, effects and `lib/`. It's always current, and doesn't subscribe to anything.
+- **Wrap a selector that makes an object or an array in `useShallow`.** It's a new one every time otherwise, and the component loops.
+
+**Windows share nothing.** Each has its own stores and its own cache. Anything two windows need is held by Rust, which tells them when it changes, as it does with settings.
+
+**Hide panels, don't unmount them.** A panel that's unmounted loses its scroll position and whatever was being typed in it. `useSidebarPanel` collapses the sidebars to no width.
 
 ## Data from Rust
 

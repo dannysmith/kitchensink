@@ -3,7 +3,7 @@
 
 use tauri_specta::{Builder, collect_commands, collect_events};
 
-use crate::{commands, error::AppError, events};
+use crate::{commands, error::AppError, events, settings::Settings};
 
 /// Every command and event, typed. A command that fails rejects its promise with an `AppError`.
 pub fn builder() -> Builder<tauri::Wry> {
@@ -11,11 +11,15 @@ pub fn builder() -> Builder<tauri::Wry> {
         // One TypeScript type for each Rust one, not one for each direction. They'd only
         // differ for a type with serde attributes that work one way
         .disable_serde_phases()
+        // What the front end starts from until it's asked for the real ones
+        .constant("defaultSettings", Settings::default())
         // Promises don't say what they reject with, so no command mentions it
         .typ::<AppError>()
         .commands(collect_commands![
             commands::app::get_app_version,
             commands::app::open_log_folder,
+            commands::settings::get_settings,
+            commands::settings::save_settings,
             #[cfg(debug_assertions)]
             commands::debug::debug_fail,
             #[cfg(debug_assertions)]
@@ -23,7 +27,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             #[cfg(debug_assertions)]
             commands::debug::debug_toast,
         ])
-        .events(collect_events![events::ShowToast])
+        .events(collect_events![events::SettingsChanged, events::ShowToast])
 }
 
 /// Writes the TypeScript. The dev app does it as it starts.

@@ -1,5 +1,7 @@
 //! What a command returns when it fails.
 
+use std::io;
+
 use serde::Serialize;
 use specta::Type;
 
@@ -18,8 +20,19 @@ pub struct AppError {
 pub enum ErrorKind {
     /// Something outside the app couldn't be opened
     CouldNotOpen,
+    /// Something couldn't be written to disk
+    CouldNotSave,
     /// Nothing the user did, and nothing they can put right
     Unexpected,
+}
+
+impl From<io::Error> for AppError {
+    fn from(error: io::Error) -> Self {
+        Self {
+            kind: ErrorKind::CouldNotSave,
+            message: error.to_string(),
+        }
+    }
 }
 
 impl From<tauri::Error> for AppError {

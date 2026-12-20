@@ -235,12 +235,12 @@ export const general: Group[] = [
 
       {
         usage: 'theme <name>',
-        help: 'Make it light or dark, or system to follow the Mac',
+        help: 'Change the theme setting to light or dark, or system to follow\nthe Mac',
         async run([theme]) {
-          if (!theme || !['light', 'dark', 'system'].includes(theme)) {
+          if (theme !== 'light' && theme !== 'dark' && theme !== 'system') {
             throw new CliError('A theme is light, dark or system')
           }
-          await call('POST /window', { theme })
+          await callPage('setTheme', theme)
           if (theme !== 'system') await callPage('waitForTheme', theme)
           print(`The theme is ${theme}`)
         },

@@ -41,7 +41,8 @@
     "react-error-boundary": "^6.1.7",
     "react-resizable-panels": "^4.27.5",
     "sonner": "^2.0.8",
-    "tw-animate-css": "^1.5.0"
+    "tw-animate-css": "^1.5.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@ast-grep/cli": "^0.51.4",
