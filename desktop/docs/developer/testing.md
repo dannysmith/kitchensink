@@ -11,7 +11,7 @@ Test each behaviour at the cheapest level that can see it go wrong.
 | Rust            | Logic, and anything that touches files              | Plain functions, `tempfile`      |
 | `lib/`          | Logic with no React in it                           | Plain input and output           |
 | Components      | What the user sees and does, and what Rust is asked | `renderWithProviders`, jsdom     |
-| The running app | Layout, WebKit, native menus and windows            | By looking at it                 |
+| The running app | Layout, WebKit, native menus and windows            | By looking, with `bun run app`. Aboid automated tests which require this.   |
 
 Logic inside a component belongs in `lib/` with a test of its own, not in a render.
 

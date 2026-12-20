@@ -1,12 +1,14 @@
-// The code that runs outside the app: the Vite config and the dev scripts
+// The Vite config, which runs outside the app
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2023"],
+    // Allows `with { type: 'json' }`, which Vite asks for
+    "module": "ESNext",
     "types": ["bun"],
     // Both are needed for tsconfig.json to reference this one
     "composite": true,
     "noEmit": false
   },
-  "include": ["vite.config.ts", "scripts"]
+  "include": ["vite.config.ts"]
 }

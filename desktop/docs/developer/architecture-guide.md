@@ -22,17 +22,18 @@ A folder is made when something first goes in it. Import across folders with `@/
 
 Rust, in `src-tauri/src/`:
 
-| Module         | What goes in it                                                             |
-| -------------- | --------------------------------------------------------------------------- |
-| `lib.rs`       | Starts the app. Nothing else                                                |
-| `commands/`    | What the front end can call, with a file for each area                      |
-| `bindings.rs`  | The list of commands, and the TypeScript generated from it                  |
-| `error.rs`     | What a command returns when it fails                                        |
-| `logging.rs`   | The log file                                                                |
+| Module          | What goes in it                                                            |
+| --------------- | -------------------------------------------------------------------------- |
+| `lib.rs`        | Starts the app. Nothing else                                               |
+| `commands/`     | What the front end can call, with a file for each area                     |
+| `bindings.rs`   | The list of commands, and the TypeScript generated from it                 |
+| `error.rs`      | What a command returns when it fails                                       |
+| `logging.rs`    | The log file                                                               |
+| `agent_bridge/` | Lets agents drive the app. Debug builds only                               |
 
 ## Starting a window
 
-Each window has its own page and its own React tree, and shares nothing with the others. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers.
+Each window has its own page and its own React tree, and shares nothing with the others. Its entry point calls `renderWindow` (`windows/renderWindow.tsx`) with what it shows, which gives every window the same error handling and providers. In dev it also loads the window's `dev.ts`, which lets agents drive it.
 
 ## Calling Rust
 

@@ -1,9 +1,16 @@
+#[cfg(debug_assertions)]
+mod agent_bridge;
 mod bindings;
 mod commands;
 #[cfg(debug_assertions)]
 mod dev_identity;
 mod error;
 mod logging;
+
+use tauri::RunEvent;
+// Only the agent bridge uses it. Cargo would warn about that in a release build
+#[cfg(not(debug_assertions))]
+use tiny_http as _;
 
 pub fn run() {
     let context = tauri::generate_context!();
@@ -22,9 +29,18 @@ pub fn run() {
         .setup(|app| {
             logging::log_start(app);
             #[cfg(debug_assertions)]
-            dev_identity::set_title(app)?;
+            {
+                dev_identity::set_title(app)?;
+                agent_bridge::start(app.handle());
+            }
             Ok(())
         })
-        .run(context)
-        .expect("error while running tauri application");
+        .build(context)
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            if let RunEvent::Exit = event {
+                #[cfg(debug_assertions)]
+                agent_bridge::stop();
+            }
+        });
 }

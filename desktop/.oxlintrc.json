@@ -43,5 +43,9 @@
     "typescript/prefer-promise-reject-errors": "error",
     "typescript/require-await": "error",
     "typescript/restrict-plus-operands": "error"
-  }
+  },
+  "overrides": [
+    // Scripts print to the terminal
+    { "files": ["scripts/**"], "rules": { "no-console": "off" } }
+  ]
 }

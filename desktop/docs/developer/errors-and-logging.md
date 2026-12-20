@@ -13,7 +13,7 @@ Rust and the front end write to one file, in dev and release builds alike. `src-
 
 It's in `%LOCALAPPDATA%\<identifier>\logs\` on Windows and `~/.local/share/<identifier>/logs/` on Linux. Times are in UTC. A file that reaches 5 MB is renamed with its date, and the last two are kept.
 
-Rust uses the `log` macros. The front end uses `@tauri-apps/plugin-log`, never `console`, which a user's log doesn't have:
+`bun run app logs` shows what's in the dev app's, with what Vite and Cargo print. Rust uses the `log` macros. The front end uses `@tauri-apps/plugin-log`, never `console`, which a user's log doesn't have:
 
 ```ts
 import { info, error as logError } from '@tauri-apps/plugin-log'
@@ -48,4 +48,4 @@ A boundary only catches errors thrown while rendering. One in an event handler o
 
 ## Breaking it on purpose
 
-A dev build's main area has a button for each way to go wrong. `<CrashOn event="…" />` makes whatever it's inside throw when the window gets that event.
+A dev build's main area has a button for each way to go wrong, and `bun run app break` does the same. `<CrashOn event="…" />` makes whatever it's inside throw when the window gets that event.

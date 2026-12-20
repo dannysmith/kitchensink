@@ -1,0 +1,7 @@
+// The dev scripts, which run on bun. They take their types for the agent bridge from
+// src/, so they need the browser's as well
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["bun", "vite/client"] },
+  "include": ["."]
+}

@@ -27,8 +27,5 @@ export function renderWindow(content: ReactNode) {
 function logFromReact(summary: string) {
   return (error: unknown, { componentStack }: ErrorInfo) => {
     logCaught(summary, error, `\nIn:${componentStack ?? ' unknown'}`)
-    // React would have printed it if we hadn't taken over
-    // oxlint-disable-next-line no-console -- for the web inspector, in dev
-    if (import.meta.env.DEV) console.error(error)
   }
 }

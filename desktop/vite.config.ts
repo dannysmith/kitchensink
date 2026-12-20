@@ -2,6 +2,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
+import tauri from './src-tauri/tauri.conf.json' with { type: 'json' }
+
 export default defineConfig({
   plugins: [
     // Fails on a component the React Compiler can't compile, which it would
@@ -16,7 +18,7 @@ export default defineConfig({
   clearScreen: false,
   server: {
     // Tauri loads this exact port, so fail if it's taken
-    port: 1420,
+    port: Number(new URL(tauri.build.devUrl).port),
     strictPort: true,
     // Cargo watches the Rust side
     watch: { ignored: ['**/src-tauri/**'] },

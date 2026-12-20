@@ -9,6 +9,7 @@ bun run check:all   # every check and test, TypeScript and Rust. Run before fini
 bun run fix:all     # fixes lint and formatting
 bun run bindings    # regenerates src/lib/bindings.ts after a change to a Rust command
 bun run tauri:dev   # the dev app. Danny runs this, so never start it
+bun run app help    # see and drive the running dev app, and read its logs
 ```
 
 Each step of `check:all` is a script of its own, so one can be rerun alone. Tests run with `bun run test:run`, which is Vitest. `bun test` is bun's own runner.
@@ -28,6 +29,7 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 - **Every component and hook must compile with the React Compiler.** It can't handle some syntax, such as `try`/`finally` or a `throw` inside `try`. Move that logic into a plain function. A vendored component can opt out with `'use no memo'`. _(Oxlint, Vite)_
 - **Keep `oxc-transform-react` in the range `@vitejs/plugin-react` asks for** in its peer dependencies. It's the React Compiler's Rust port, and it's still experimental. Newer versions install without an error, and some have given stale values.
 - **Merge class names with `cn` from the `cn` package.** It's shadcn's own, and replaces `clsx` and `tailwind-merge`.
+- **Check your work in the running app** with `bun run app`, in light and dark. The `app-control` skill says how.
 - **Test in the app, not Chrome.** A Mac uses WebKit, where some CSS that works in Chrome doesn't.
 
 ## Dev builds
@@ -36,7 +38,7 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 
 Its logs are in `~/Library/Logs/is.danny.kitchensink.desktop.dev/`. `Kitchen Sink Dev.log` is the app's own, and `tauri-dev.log` is what Vite and Cargo print.
 
-If its window goes blank after a change to `vite.config.ts` or the lockfile, the page reloaded while Vite was restarting. It can't recover by itself. Touching a Rust file restarts the app.
+If its window goes blank after a change to `vite.config.ts` or the lockfile, the page reloaded while Vite was restarting. It can't recover by itself. `bun run app reload` loads it again.
 
 ## In Claude Code's sandbox
 
@@ -49,4 +51,5 @@ In `docs/developer/`. Read the ones for what you're changing.
 
 - `architecture-guide.md`: where things go, how the two sides talk, and how to add a command
 - `errors-and-logging.md`: where the log is, errors from Rust, and what happens to the ones nobody handles
+- `agent-tooling.md`: how `bun run app` works, and how to add a command to it
 - `testing.md`: what to test at which level, and how to fake Rust
