@@ -69,7 +69,7 @@ Tauri's updater plugin downloads, checks and installs an update. The app decides
 - **Restart now waits for what quitting waits for,** anything registered with `beforeQuit`.
 - **`requireSignedVersion` is on.** Each update's signature includes its version, so a `latest.json` that pairs a new version number with an older file is refused.
 
-The public key is in `tauri.conf.json`. Until it's there, a release can't be signed, so `bun run tauri build` needs `--no-sign`, as CI uses.
+The public key is in `tauri.conf.json`. A build that makes installers signs the update files too, so `bun run tauri build` needs the private key in `TAURI_SIGNING_PRIVATE_KEY`, or `--no-sign`, which CI uses. Kitchen Sink Dev's config makes no update files, so its debug builds need neither.
 
 ## Only desktop releases are "latest"
 
