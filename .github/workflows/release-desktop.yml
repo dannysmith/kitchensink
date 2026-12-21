@@ -127,8 +127,8 @@ jobs:
           KEY_ID: ${{ secrets.APPLE_API_KEY }}
         run: |
           mkdir -p ~/private_keys
-          echo "$KEY" > ~/private_keys/AuthKey_$KEY_ID.p8
-          chmod 600 ~/private_keys/AuthKey_$KEY_ID.p8
+          echo "$KEY" > ~/private_keys/"AuthKey_$KEY_ID.p8"
+          chmod 600 ~/private_keys/"AuthKey_$KEY_ID.p8"
 
       - uses: tauri-apps/tauri-action@v1.0.1
         env:
@@ -217,17 +217,17 @@ jobs:
           mkdir -p /tmp/release && cd /tmp/release
           gh release download "$RELEASE_TAG" --pattern '*.dmg' --pattern '*.msi' --pattern '*.AppImage' --pattern '*.deb'
           shopt -s nullglob
+          # Copies the first installer after the name to that name
           copy() {
-            local found=($1)
-            if [ ${#found[@]} -eq 0 ]; then echo "::error::Nothing matches $1"; exit 1; fi
-            cp "${found[0]}" "$2"
+            if [ $# -lt 2 ]; then echo "::error::There's no installer to copy to $1"; exit 1; fi
+            cp "$2" "$1"
           }
-          copy '*.dmg' kitchensink-desktop-latest.dmg
-          copy '*.msi' kitchensink-desktop-latest.msi
-          copy '*.AppImage' kitchensink-desktop-latest.AppImage
-          copy '*.deb' kitchensink-desktop-latest.deb
+          copy kitchensink-desktop-latest.dmg ./*.dmg
+          copy kitchensink-desktop-latest.msi ./*.msi
+          copy kitchensink-desktop-latest.AppImage ./*.AppImage
+          copy kitchensink-desktop-latest.deb ./*.deb
           # Both names of each, so either can be checked
-          sha256sum *.dmg *.msi *.AppImage *.deb > SHA256SUMS
+          sha256sum -- *.dmg *.msi *.AppImage *.deb > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$RELEASE_TAG" --clobber kitchensink-desktop-latest.* SHA256SUMS
 
