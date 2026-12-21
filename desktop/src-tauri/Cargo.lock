@@ -2027,7 +2027,7 @@ dependencies = [
 
 [[package]]
 name = "kitchensink-desktop"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "block2",
  "dispatch2",

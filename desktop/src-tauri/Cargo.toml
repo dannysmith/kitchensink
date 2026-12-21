@@ -1,6 +1,6 @@
 [package]
 name = "kitchensink-desktop"
-version = "0.0.1"
+version = "0.0.2"
 description = "Kitchen Sink, the desktop app"
 authors = ["Danny Smith"]
 license = "MIT"
