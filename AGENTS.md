@@ -22,7 +22,7 @@ It has one small example domain, so the apps have something to read and write. K
 Most sessions work in one product. Read its `AGENTS.md` before changing anything in it. `apple/`, `cli/` and `server/` hold only a README until they're built.
 
 - **No product may depend on another at runtime.** Each must install and work without the others present. A library built into more than one product is fine. Ask before adding one.
-- **There's no workspace manager.** Each product has its own dependencies, lockfile and checks. The root has no dependencies. Its scripts call each product's own, and check the lexicons.
+- **There's no workspace manager.** Each product has its own dependencies, lockfile and checks. The root has no dependencies. Its scripts call each product's own and the local PDS's, and check the lexicons.
 - **If more than one product uses it, or it's about the project, it goes at the top.** Otherwise it goes in the product's folder.
 
 ## Names
@@ -34,9 +34,9 @@ Most sessions work in one product. Read its `AGENTS.md` before changing anything
 ## Working here
 
 - **Start of a session:** check `docs/tasks-todo/` for the current task, and `git status`.
-- **Before finishing:** run `bun run check:all` and fix everything it reports. At the root it runs every product's checks and the lexicons', and in a product's folder only its own. The lexicons' checks need goat: `brew install goat`.
+- **Before finishing:** run `bun run check:all` and fix everything it reports. At the root it runs every product's checks, the local PDS's and the lexicons', and in a product's folder only its own. The lexicons' checks need goat: `brew install goat`.
 - **CI runs on a pull request only while it has the `ci` label,** and always on `main`. Each product's workflow reacts to its own folder, and to the lexicons and test dishes if its tests read them.
-- **Never start a dev server.** If you need one that isn't running, ask Danny.
+- **Never start a dev server, or the local PDS.** If you need one that isn't running, ask Danny.
 - **Commit only when asked.** Never push, or change anything on GitHub, without asking.
 - **Use `bun`,** not npm or pnpm.
 - **Use current docs.** Context7 first, then the web.
@@ -53,6 +53,10 @@ Treat atproto spaces (permissioned data, private spaces) as a finished system th
 ## Lexicons
 
 The lexicons are in `lexicons/`, with test dishes in `fixtures/`, at the top because every product uses them. Read `docs/developer/lexicons.md` before changing either. A published lexicon can only change in a few ways, and every product's dish type changes with it.
+
+## The local PDS
+
+Dev builds only ever sign in to the local PDS, in `local-pds/`, which runs on this Mac with a throwaway account, `alice.test`. Never sign a dev build in to a real account. `docs/developer/local-pds.md` has its addresses and accounts, and how a product signs in to it.
 
 ## Docs
 

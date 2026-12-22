@@ -4,8 +4,10 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "scripts": {
-    "check:all": "bun run lexicons check && bun run --cwd desktop check:all && bun run --cwd website check:all",
-    "fix:all": "bun run --cwd desktop fix:all && bun run --cwd website fix:all",
-    "lexicons": "bun scripts/lexicons.ts"
+    "check:all": "bun run lexicons check && bun run --cwd local-pds check:all && bun run --cwd desktop check:all && bun run --cwd website check:all",
+    "fix:all": "bun run --cwd local-pds fix:all && bun run --cwd desktop fix:all && bun run --cwd website fix:all",
+    "lexicons": "bun scripts/lexicons.ts",
+    "local-pds": "bun run --cwd local-pds start",
+    "local-pds:reset": "bun run --cwd local-pds reset"
   }
 }

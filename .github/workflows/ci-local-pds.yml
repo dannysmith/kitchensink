@@ -1,0 +1,48 @@
+name: CI (local PDS)
+
+# Always runs on main. On a pull request it runs when the `ci` label goes on, and
+# then on each push while the label is there
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'local-pds/**'
+      - '!local-pds/**/*.md'
+      # It loads the lexicons when it starts
+      - 'lexicons/**'
+      - '.github/workflows/ci-local-pds.yml'
+  pull_request:
+    types: [labeled, synchronize, reopened]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: local-pds
+
+jobs:
+  checks:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ci') ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'ci'))
+    # On the job, not the workflow, so a run that's skipped can't cancel a real one
+    concurrency:
+      group: ci-local-pds-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: local-pds/package.json
+      # Bun installs it, and Node runs it
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: bun install --frozen-lockfile
+      - run: bun run check:all

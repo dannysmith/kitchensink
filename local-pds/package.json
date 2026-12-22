@@ -1,0 +1,31 @@
+{
+  "name": "kitchensink-local-pds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.ts",
+    "reset": "node reset.ts",
+    "check:all": "bun run typecheck && bun run format:check && bun run test",
+    "fix:all": "bun run format",
+    "typecheck": "tsc --noEmit",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "node --test local-pds.test.ts"
+  },
+  "dependencies": {
+    "@atproto/crypto": "^0.5.9",
+    "@atproto/pds": "^0.7.2",
+    "@atproto/xrpc-server": "^0.13.24",
+    "@did-plc/lib": "^1.0.0",
+    "@did-plc/server": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "bun@1.4.5"
+}
