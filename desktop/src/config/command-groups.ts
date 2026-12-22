@@ -4,6 +4,7 @@
  */
 export const COMMAND_GROUPS = [
   'Dish',
+  'Account',
   'View',
   'Theme',
   'Help',

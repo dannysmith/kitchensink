@@ -2,6 +2,7 @@
 //! wrapper over a plain function, which is what the tests call. List a new one in
 //! `bindings.rs`.
 
+pub mod account;
 pub mod app;
 #[cfg(debug_assertions)]
 pub mod debug;

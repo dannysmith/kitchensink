@@ -16,6 +16,10 @@ pub fn builder() -> Builder<tauri::Wry> {
         // Promises don't say what they reject with, so no command mentions it
         .typ::<AppError>()
         .commands(collect_commands![
+            commands::account::get_account,
+            commands::account::sign_in,
+            commands::account::stop_signing_in,
+            commands::account::sign_out,
             commands::app::get_app_version,
             commands::app::open_log_folder,
             commands::app::show_main_window,
@@ -44,6 +48,7 @@ pub fn builder() -> Builder<tauri::Wry> {
             commands::dishes::debug_seed_dishes,
         ])
         .events(collect_events![
+            events::AccountChanged,
             events::DishesChanged,
             events::QuitRequested,
             events::RunCommand,

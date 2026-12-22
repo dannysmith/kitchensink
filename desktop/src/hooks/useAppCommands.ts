@@ -4,6 +4,8 @@ import {
   BookOpenIcon,
   FolderCogIcon,
   KeyboardIcon,
+  LogInIcon,
+  LogOutIcon,
   MaximizeIcon,
   MonitorIcon,
   MoonIcon,
@@ -17,6 +19,7 @@ import {
   SunIcon,
 } from 'lucide-react'
 
+import { useAccountQuery } from '@/hooks/queries/useAccountQuery'
 import { commands, type Theme } from '@/lib/bindings'
 import {
   panelCommandId,
@@ -39,6 +42,7 @@ export function useAppCommands() {
   const sidebars = useUiStore(state => state.sidebars)
   const rightPanel = useUiStore(state => state.rightPanel)
   const theme = useSettingsStore(state => state.settings.theme)
+  const account = useAccountQuery().data
 
   const setTheme = (theme: Theme) =>
     useSettingsStore.getState().change({ theme })
@@ -51,6 +55,24 @@ export function useAppCommands() {
       shortcut: 'Mod+N',
       keywords: 'add create',
       run: () => document.getElementById(ADD_DISH_ID)?.focus(),
+    },
+    'sign-in': {
+      label: 'Sign In…',
+      group: 'Account',
+      icon: LogInIcon,
+      keywords: 'log in account atproto bluesky',
+      enabled: account === null,
+      run: () => useUiStore.getState().showSettings('account'),
+    },
+    'sign-out': {
+      label: 'Sign Out',
+      group: 'Account',
+      icon: LogOutIcon,
+      keywords: 'log out account',
+      enabled: Boolean(account),
+      run: async () => {
+        await commands.signOut()
+      },
     },
     'command-palette': {
       label: 'Command Palette',

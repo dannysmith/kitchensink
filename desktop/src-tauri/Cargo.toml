@@ -45,6 +45,36 @@ chrono = "0.4"
 regex = "1"
 unicode-segmentation = "1"
 
+# atproto: signing in with OAuth, and calling the PDS. atrium's own HTTP client is
+# reqwest 0.12 on the system's TLS, so it's off, and atrium uses the reqwest and rustls
+# that the updater already brings
+atrium-api = { version = "0.27", default-features = false, features = [
+  "agent",
+] }
+atrium-common = "0.1"
+atrium-identity = "0.3"
+atrium-oauth = { version = "0.3", default-features = false }
+atrium-xrpc = "0.12"
+hickory-resolver = "0.26"
+http = "1"
+reqwest = { version = "0.13", default-features = false, features = [
+  "rustls-no-provider",
+] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+tokio = { version = "1", features = [
+  "io-util",
+  "macros",
+  "net",
+  "rt",
+  "sync",
+  "time",
+] }
+
+# Where a sign-in is kept between launches: the system's keychain
+keyring = "4.2"
+# The account's picture reaches the page as a data URL
+base64 = "0.22"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-nspanel = "2.1"
 block2 = "0.6"

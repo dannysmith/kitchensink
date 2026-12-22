@@ -16,6 +16,7 @@ import {
 } from './accounts.ts'
 import { loadSampleDishes } from './dishes.ts'
 import { loadLexicons } from './lexicons.ts'
+import { setProfile } from './profile.ts'
 import { startSignInHelper } from './sign-in.ts'
 
 export interface Options {
@@ -69,9 +70,10 @@ export async function startLocalPds(options: Options) {
     pdsUrl,
     await signIn(pdsUrl, LEXICON_ACCOUNT)
   )
-  if (await ensureAccount(host, DEV_ACCOUNT)) {
-    await loadSampleDishes(pdsUrl, await signIn(pdsUrl, DEV_ACCOUNT))
-  }
+  const madeDevAccount = await ensureAccount(host, DEV_ACCOUNT)
+  const dev = await signIn(pdsUrl, DEV_ACCOUNT)
+  if (madeDevAccount) await loadSampleDishes(pdsUrl, dev)
+  await setProfile(pdsUrl, dev, 'Alice', [222, 120, 76])
   const helper = await startSignInHelper(signInPort, pdsUrl)
 
   return {

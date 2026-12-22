@@ -52,6 +52,9 @@ export async function connectQueries() {
     await events.dishesChanged.listen(
       () => void queryClient.invalidateQueries({ queryKey: queryKeys.dishes })
     )
+    await events.accountChanged.listen(
+      () => void queryClient.invalidateQueries({ queryKey: queryKeys.account })
+    )
   } catch (error) {
     // It happens in a browser, where the styleguide can be open
     logCaught("Couldn't listen for changes", error)

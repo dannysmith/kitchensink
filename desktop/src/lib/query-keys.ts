@@ -3,6 +3,7 @@
  * invalidating the start of one refreshes everything under it.
  */
 export const queryKeys = {
+  account: ['account'],
   appVersion: ['app-version'],
   dishes: ['dishes'],
   defaultQuickPaneShortcut: ['default-quick-pane-shortcut'],

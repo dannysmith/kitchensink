@@ -7,6 +7,15 @@ import { mockIPC as __TAURI_MOCK_IPC } from "@tauri-apps/api/mocks";
 
 /** Commands */
 export const commands = {
+	/** Who's signed in, if anyone. */
+	getAccount: (options?: InvokeOptions) => __TAURI_INVOKE<Account | null>("get_account", undefined, options),
+	/**
+	 * Signs in through the browser. It finishes when the browser comes back, or when
+	 * `stop_signing_in` stops it.
+	 */
+	signIn: (handle: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("sign_in", { handle }, options),
+	stopSigningIn: (options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_signing_in", undefined, options),
+	signOut: (options?: InvokeOptions) => __TAURI_INVOKE<null>("sign_out", undefined, options),
 	/** The running app's version, such as `1.2.3` */
 	getAppVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("get_app_version", undefined, options),
 	/** Shows the folder the logs are in, in Finder or its equivalent */
@@ -54,6 +63,7 @@ export const commands = {
 
 /** Events */
 export const events = {
+	accountChanged: makeEvent<AccountChanged, AccountChanged>("account-changed"),
 	dishesChanged: makeEvent<DishesChanged, DishesChanged>("dishes-changed"),
 	quitRequested: makeEvent<QuitRequested, QuitRequested>("quit-requested"),
 	runCommand: makeEvent<RunCommand, RunCommand>("run-command"),
@@ -101,6 +111,22 @@ export const tauriEvents = {
 export const defaultSettings = {"examples":{"cupboard":null,"days":["saturday","sunday"],"plates":12,"rinseFirst":true,"sinkName":"Kitchen","water":"hot"},"quickPane":{"enabled":true,"shortcut":null},"theme":"system"} as const;
 
 /* Types */
+export type Account = {
+	did: string,
+	/**  Unknown when the profile couldn't be read */
+	handle?: string | null,
+	/**  The name on its profile, if it has one */
+	displayName?: string | null,
+	/**  Its picture, as a data URL, which the page can show without fetching anything */
+	avatar?: string | null,
+};
+
+/**
+ *  Someone signed in or out, so anything about the account has to be read again. Sent
+ *  to every window.
+ */
+export type AccountChanged = null;
+
 /**
  *  Reaches the front end as it is, and its message may be shown to the user. A command
  *  returns `Result<_, AppError>`, and `?` turns the errors below into one, with the
@@ -138,6 +164,8 @@ export type ErrorKind =
 "files" | 
 /**  What was asked for can't be done, such as adding a dish with no text */
 "invalid" | 
+/**  A server couldn't be reached, or turned the request down */
+"network" | 
 /**  Nothing the user did, and nothing they can put right */
 "unexpected";
 
@@ -243,6 +271,10 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 
 /** A handler for each generated command, keyed by its `commands` accessor. */
 export type MockCommandHandlers = {
+    getAccount: () => Account | null | Promise<Account | null>,
+    signIn: (args: { handle: string }) => null | Promise<null>,
+    stopSigningIn: () => null | Promise<null>,
+    signOut: () => null | Promise<null>,
     getAppVersion: () => string | Promise<string>,
     openLogFolder: () => null | Promise<null>,
     showMainWindow: () => null | Promise<null>,
@@ -348,6 +380,10 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
     const calls: MockCall[] = [];
     __TAURI_MOCK_IPC((cmd, args) => {
         switch (cmd) {
+            case "get_account": calls.push({ command: "getAccount", args }); return mockCommandHandler(mockHandlers.getAccount, "get_account", args);
+            case "sign_in": calls.push({ command: "signIn", args }); return mockCommandHandler(mockHandlers.signIn, "sign_in", args);
+            case "stop_signing_in": calls.push({ command: "stopSigningIn", args }); return mockCommandHandler(mockHandlers.stopSigningIn, "stop_signing_in", args);
+            case "sign_out": calls.push({ command: "signOut", args }); return mockCommandHandler(mockHandlers.signOut, "sign_out", args);
             case "get_app_version": calls.push({ command: "getAppVersion", args }); return mockCommandHandler(mockHandlers.getAppVersion, "get_app_version", args);
             case "open_log_folder": calls.push({ command: "openLogFolder", args }); return mockCommandHandler(mockHandlers.openLogFolder, "open_log_folder", args);
             case "show_main_window": calls.push({ command: "showMainWindow", args }); return mockCommandHandler(mockHandlers.showMainWindow, "show_main_window", args);

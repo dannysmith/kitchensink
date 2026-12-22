@@ -8,9 +8,10 @@ on:
     paths: &paths
       - 'desktop/**'
       - '!desktop/**/*.md'
-      # Its tests read the lexicons and the test dishes
+      # Its tests read the lexicons, the test dishes and its client file on the website
       - 'lexicons/**'
       - 'fixtures/**'
+      - 'website/public/oauth/desktop.json'
       - '.github/workflows/ci-desktop.yml'
   pull_request:
     types: [labeled, synchronize, reopened]

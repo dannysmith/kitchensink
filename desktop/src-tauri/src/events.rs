@@ -15,6 +15,11 @@ pub struct SettingsChanged(pub Settings);
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
 pub struct DishesChanged;
 
+/// Someone signed in or out, so anything about the account has to be read again. Sent
+/// to every window.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct AccountChanged;
+
 /// Asks a window to run one of its commands, by its id. For a window to do something
 /// that belongs to another, such as the quick pane opening the main window's settings.
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]

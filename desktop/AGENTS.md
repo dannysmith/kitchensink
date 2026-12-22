@@ -48,6 +48,8 @@ Rules tagged _(ast-grep)_, _(Oxlint)_, _(Vite)_ or _(cargo test)_ fail `check:al
 
 Its logs are in `~/Library/Logs/is.danny.kitchensink.desktop.dev/`. `Kitchen Sink Dev.log` is the app's own, and `tauri-dev.log` is what Vite and Cargo print.
 
+A dev build only signs in to the local PDS, and signs itself in as `alice.test` when it starts. Danny runs the local PDS with `bun run local-pds`. If it isn't running, the log says so, and nothing about the account works.
+
 If its window goes blank after a change to `vite.config.ts` or the lockfile, the page reloaded while Vite was restarting. It can't recover by itself. `bun run app reload` loads it again.
 
 ## In Claude Code's sandbox
@@ -60,6 +62,7 @@ If its window goes blank after a change to `vite.config.ts` or the lockfile, the
 In `docs/developer/`. Read the ones for what you're changing.
 
 - `architecture-guide.md`: where things go, how the two sides talk, where state lives, and how to add a command
+- `atproto.md`: signing in, where the session is kept, what each kind of build signs in to, and what to know about atrium
 - `app-data.md`: settings, the file they're in, and how to add one
 - `commands.md`: commands, the palette, shortcuts and the native menu
 - `cross-platform.md`: what differs on macOS, Windows and Linux, closing and quitting, and how to see the others on a Mac

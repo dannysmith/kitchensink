@@ -14,7 +14,7 @@ use crate::error::{AppError, ErrorKind};
     not(test),
     expect(dead_code, reason = "Dishes aren't read from the PDS yet")
 )]
-mod record;
+pub mod record;
 
 /// A line of text that's been dropped into the sink
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Type)]

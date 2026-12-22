@@ -20,6 +20,11 @@ pub const COLLECTION: &str = "is.danny.kitchensink.dish";
 /// The type of space that holds dishes. Each account has one, whose key is `self`.
 pub const SPACE_TYPE: &str = "is.danny.kitchensink.sink";
 
+/// What the app asks to be allowed: everything in the user's own space of dishes, and
+/// making it when it's missing. The space type is published, so the server knows what
+/// that covers, and the consent screen shows its title
+pub const SPACE_SCOPE: &str = "space:is.danny.kitchensink.sink?manage=create";
+
 // The lexicon's limits. A test checks that they match it.
 const TEXT_MAX_BYTES: usize = 10_000;
 const TEXT_MAX_GRAPHEMES: usize = 1_000;
@@ -171,6 +176,7 @@ mod tests {
 
         let sink = read(&lexicons.join("sink.json"));
         assert_eq!(sink["id"], SPACE_TYPE);
+        assert_eq!(SPACE_SCOPE, format!("space:{SPACE_TYPE}?manage=create"));
         assert_eq!(sink["defs"]["main"]["collections"], json!([COLLECTION]));
     }
 }

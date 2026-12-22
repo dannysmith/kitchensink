@@ -5,12 +5,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { SETTINGS_PANES, type SettingsPaneId } from '@/config/settings-panes'
 import { useUiStore } from '@/stores/uiStore'
 
+import { AccountPane } from './AccountPane'
 import { AdvancedPane } from './AdvancedPane'
 import { GeneralPane } from './GeneralPane'
 import { QuickPanePane } from './QuickPanePane'
 
 const PANES: Record<SettingsPaneId, ComponentType> = {
   general: GeneralPane,
+  account: AccountPane,
   'quick-pane': QuickPanePane,
   advanced: AdvancedPane,
 }

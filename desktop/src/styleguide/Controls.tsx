@@ -10,6 +10,7 @@ import {
 
 import { IconButton } from '@/components/controls/IconButton'
 import { IconTabsList } from '@/components/controls/IconTabsList'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
@@ -110,6 +111,13 @@ export function Controls() {
           <Tabs key={width} defaultValue="one" className={width}>
             <IconTabsList tabs={TABS} />
           </Tabs>
+        ))}
+      </Example>
+      <Example title="Avatar, in each size, as it is before its picture loads">
+        {(['sm', 'default', 'lg'] as const).map(size => (
+          <Avatar key={size} size={size}>
+            <AvatarFallback>A</AvatarFallback>
+          </Avatar>
         ))}
       </Example>
       <Example title="Kbd, Spinner and Separator">

@@ -3,6 +3,7 @@ import { renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 
+import { Providers } from '@/components/Providers'
 import { useAppCommands } from '@/hooks/useAppCommands'
 import { dishCommands } from '@/lib/dishes'
 import { useCommandStore } from '@/stores/commandStore'
@@ -73,7 +74,7 @@ it("keeps a command that can't be run out of reach", async () => {
 })
 
 it('gives no two commands the same shortcut', () => {
-  const { result } = renderHook(() => useAppCommands())
+  const { result } = renderHook(() => useAppCommands(), { wrapper: Providers })
   const dish = { id: '1', text: '', createdAt: 0, done: false, via: '' }
   const all = { ...result.current, ...dishCommands(dish) }
   const shortcuts = Object.values(all).flatMap(command =>

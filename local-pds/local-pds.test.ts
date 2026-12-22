@@ -45,6 +45,20 @@ test('the dev account starts with the sample dishes', async () => {
   assert.deepEqual(await dishes(), SAMPLE)
 })
 
+test('the dev account has a profile, with a picture', async () => {
+  const { did } = await identityFor(DEV_ACCOUNT)
+  const { value } = await xrpc<{
+    value: { displayName: string; avatar: { ref: { $link: string } } }
+  }>(pds.pdsUrl, 'com.atproto.repo.getRecord', {
+    query: { repo: did, collection: 'app.bsky.actor.profile', rkey: 'self' },
+  })
+  assert.equal(value.displayName, 'Alice')
+  const picture = await fetch(
+    `${pds.pdsUrl}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${value.avatar.ref.$link}`
+  )
+  assert.equal(picture.headers.get('content-type'), 'image/png')
+})
+
 test('the lexicons are in the lexicon account', async () => {
   const { did } = await identityFor(LEXICON_ACCOUNT)
   const { value } = await xrpc<{

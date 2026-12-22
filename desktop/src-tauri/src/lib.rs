@@ -1,5 +1,6 @@
 #[cfg(debug_assertions)]
 mod agent_bridge;
+mod atproto;
 mod bindings;
 mod commands;
 #[cfg(debug_assertions)]
@@ -62,6 +63,7 @@ pub fn run() {
             }
             app.manage(settings);
             app.manage(dishes::Sink::default());
+            app.manage(atproto::Atproto::open(app).map_err(|error| error.message)?);
 
             main_window::create(app)?;
             #[cfg(target_os = "macos")]
@@ -71,6 +73,7 @@ pub fn run() {
             {
                 dev_identity::set_title(app)?;
                 agent_bridge::start(app.handle());
+                atproto::sign_in_dev_build(app.handle());
             }
             Ok(())
         })

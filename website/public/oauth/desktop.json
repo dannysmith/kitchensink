@@ -1,0 +1,12 @@
+{
+  "client_id": "https://kitchensink.danny.is/oauth/desktop.json",
+  "client_name": "Kitchen Sink for desktop",
+  "client_uri": "https://kitchensink.danny.is",
+  "application_type": "native",
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "redirect_uris": ["http://127.0.0.1/oauth/callback"],
+  "scope": "atproto space:is.danny.kitchensink.sink?manage=create",
+  "token_endpoint_auth_method": "none",
+  "dpop_bound_access_tokens": true
+}

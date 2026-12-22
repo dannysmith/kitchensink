@@ -25,6 +25,8 @@ pub enum ErrorKind {
     Files,
     /// What was asked for can't be done, such as adding a dish with no text
     Invalid,
+    /// A server couldn't be reached, or turned the request down
+    Network,
     /// Nothing the user did, and nothing they can put right
     Unexpected,
 }
