@@ -60,29 +60,19 @@ export function notesBetween(
     .map(({ notes }) => notes)
 }
 
-/** The notes between two versions, as Markdown, read from GitHub. */
+/**
+ * The notes between two versions, as Markdown, read from GitHub. Only the 100 newest
+ * releases of every product are read, which is one request and further back than
+ * anyone would read.
+ */
 export async function fetchReleaseNotes(
   installed: string,
   offered: string
 ): Promise<string[]> {
-  const from = parseVersion(installed)
-  const releases: GitHubRelease[] = []
-  // Newest first, and other products' are among them, so read until one is no newer
-  // than what's installed
-  for (let page = 1; page <= 10; page++) {
-    const response = await fetch(`${RELEASES}?per_page=100&page=${page}`, {
-      headers: { Accept: 'application/vnd.github+json' },
-    })
-    if (!response.ok) throw new Error(`GitHub answered ${response.status}`)
-    const batch = (await response.json()) as GitHubRelease[]
-    releases.push(...batch)
-    const reachedInstalled = batch.some(({ tag_name }) => {
-      const version = tag_name.startsWith(TAG_PREFIX)
-        ? parseVersion(tag_name.slice(TAG_PREFIX.length))
-        : undefined
-      return from && version && compare(version, from) <= 0
-    })
-    if (batch.length < 100 || reachedInstalled) break
-  }
+  const response = await fetch(`${RELEASES}?per_page=100`, {
+    headers: { Accept: 'application/vnd.github+json' },
+  })
+  if (!response.ok) throw new Error(`GitHub answered ${response.status}`)
+  const releases = (await response.json()) as GitHubRelease[]
   return notesBetween(releases, installed, offered)
 }

@@ -42,6 +42,7 @@ Every store goes back to how it started after each test. Some of the outside wor
 
 - **The log,** so logging does nothing. Check what was logged with `expect(logError).toHaveBeenCalledWith(…)`.
 - **Native menus and the window,** in `src/test/native.ts`. `nativeMenu` has what was made and what popped up, `clickMenuItem` clicks an item, and `nativeWindow`'s functions are spies.
+- **The updater, and restarting,** also in `src/test/native.ts`. Set `nativeUpdater.available` to a version for there to be an update, or `failure` for checking to fail. It records whether the update was installed and the app restarted.
 
 Fake any other plugin with `vi.mock` in the test that needs it. To test how something looks on another platform, set the key a dev build uses, before anything reads it, as `TitleBar.windows.test.tsx` does.
 

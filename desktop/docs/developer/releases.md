@@ -64,7 +64,7 @@ Tauri's updater plugin downloads, checks and installs an update. The app decides
 
 - **It looks five seconds after the app starts,** in a release build. It says nothing unless there's an update the user hasn't skipped, and logs a check that fails.
 - **Check for Updates…** is in the app menu on a Mac, and under Help elsewhere. It always shows the dialog, even for a skipped version, and says why a check failed. It works in a dev build, which checks against the real releases.
-- **The notes come from GitHub's API** when an update's found: every desktop release after the installed version, up to the one offered, newest first. `latest.json` has notes too, but they're what the draft said as it built, before any were written. If the notes can't be read, the update's still offered.
+- **The notes come from GitHub's API** when an update's found: every desktop release after the installed version, up to the one offered, newest first. It reads the 100 newest releases of every product, in one request. `latest.json` has notes too, but they're what the draft said as it built, before any were written. If the notes can't be read, the update's still offered.
 - **HTML in the notes is left out,** so nothing in a release's notes can run in the app.
 - **Restart now waits for what quitting waits for,** anything registered with `beforeQuit`.
 - **`requireSignedVersion` is on.** Each update's signature includes its version, so a `latest.json` that pairs a new version number with an older file is refused.
@@ -97,7 +97,7 @@ The workflow reads eight secrets, under Settings → Secrets and variables → A
 | `APPLE_API_PRIVATE_KEY` | The contents of that key's `.p8` file |
 | `APPLE_TEAM_ID` | The Apple Developer team ID |
 
-They're named as Tauri names what it reads, apart from `APPLE_API_PRIVATE_KEY`, which the workflow writes to a file for Tauri. Danny's other apps call the updater's key `TAURI_PRIVATE_KEY` and that file's contents `APPLE_API_KEY_PATH`: the values are the same.
+They're named as Tauri names what it reads, apart from `APPLE_API_PRIVATE_KEY`, which the workflow writes to a file for Tauri.
 
 ### Setting it up
 

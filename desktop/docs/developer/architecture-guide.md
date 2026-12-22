@@ -99,7 +99,7 @@ The defaults in `lib/query-client.ts` suit an app reading from its own machine. 
 
 Each window has a file in `src-tauri/capabilities/`, named after it, listing the Tauri features it may use. Add a permission when something needs it.
 
-The content security policy in `tauri.conf.json` allows the app's own files, calls to Rust, and images written into the page as data. Anything loaded or fetched from elsewhere has to be added to it. Requests made from Rust aren't affected.
+The content security policy in `tauri.conf.json` allows the app's own files, calls to Rust, images written into the page as data, and GitHub's API, which the update dialog reads release notes from. Anything else loaded or fetched from elsewhere has to be added to it. Requests made from Rust aren't affected.
 
 ## Adding things
 

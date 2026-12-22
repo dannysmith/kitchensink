@@ -12,9 +12,11 @@ The styleguide shows every component below in each of its states (`styling.md` s
 | `components/commands/` | The command palette and the list of shortcuts                         |
 | `components/form/`     | What goes round a control in a form, and `ExampleForm`, which has every kind of field |
 | `components/sidebar/`  | Sections and rows for a sidebar                                       |
-| `components/dishes/`   | The example. Anything named for a dish or a sink belongs to it, and so do `app seed` and the quick pane |
+| `components/dishes/`   | The example. Anything named for a dish or a sink belongs to it, and so does `app seed` |
 | `components/errors/`   | Error boundaries, and what they show                                  |
 | `components/<feature>/`| Everything else, by feature                                           |
+
+The quick pane isn't part of the example. It's how to make a second window that a shortcut opens from any app, and only what it does with the line typed in it is the example's.
 
 ## shadcn
 
