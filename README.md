@@ -20,7 +20,12 @@ That's deliberately as small as it can be. It's only there so the apps have some
 | `cli/`     | The `kitchensink` command              |
 | `server/`  | The web API and its admin panel        |
 
-Each one installs, builds and is released by itself.
+Each one installs, builds and is released by itself. What they share is at the top:
+
+| Folder      | What it is                                               |
+| ----------- | -------------------------------------------------------- |
+| `lexicons/` | The schemas for Kitchen Sink's data on atproto           |
+| `fixtures/` | Test dishes, which every product must accept or refuse   |
 
 ## Licence
 

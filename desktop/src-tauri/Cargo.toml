@@ -40,6 +40,11 @@ tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 tiny_http = "0.12"
 uuid = { version = "1", features = ["v4"] }
 
+# Checking dishes as their lexicon says: datetimes, and text counted in graphemes
+chrono = "0.4"
+regex = "1"
+unicode-segmentation = "1"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-nspanel = "2.1"
 block2 = "0.6"

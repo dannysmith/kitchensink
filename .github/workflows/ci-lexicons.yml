@@ -1,0 +1,51 @@
+name: CI (lexicons)
+
+# Always runs on main. On a pull request it runs when the `ci` label goes on, and
+# then on each push while the label is there
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'lexicons/**'
+      - 'fixtures/**'
+      - 'scripts/lexicons.ts'
+      - '.github/workflows/ci-lexicons.yml'
+  pull_request:
+    types: [labeled, synchronize, reopened]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ci') ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'ci'))
+    # On the job, not the workflow, so a run that's skipped can't cancel a real one
+    concurrency:
+      group: ci-lexicons-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      # Bluesky's command for lexicons, from a release whose checksum is checked
+      - name: Install goat
+        env:
+          GOAT_VERSION: 0.2.11
+          GOAT_SHA256: 78b8be777feb291dbb3ffa40d6725af982b0d8340953d2202603bab29e303570
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/goat.tar.gz" \
+            "https://github.com/bluesky-social/goat/releases/download/v$GOAT_VERSION/goat_Linux_x86_64.tar.gz"
+          echo "$GOAT_SHA256  $RUNNER_TEMP/goat.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/goat.tar.gz" -C "$RUNNER_TEMP" goat
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: bun run lexicons check
+      # Compares them with what's published, so it passes until they are
+      - run: goat lex breaking

@@ -28,7 +28,7 @@ Rust, in `src-tauri/src/`:
 | --------------- | -------------------------------------------------------------------------- |
 | `lib.rs`        | Starts the app. Nothing else                                               |
 | `commands/`     | What the front end can call, with a file for each area                     |
-| `dishes.rs`     | The example's dishes, kept in memory                                       |
+| `dishes/`       | The example's dishes, kept in memory, and a dish as the PDS keeps it       |
 | `main_window.rs` | Makes the main window, and says what closing it does                      |
 | `window_state.rs` | Remembers its size and position                                          |
 | `quick_pane.rs` | The quick pane, and its shortcut. See `windows.md`                         |

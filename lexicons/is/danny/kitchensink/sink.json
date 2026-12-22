@@ -1,0 +1,13 @@
+{
+  "lexicon": 1,
+  "id": "is.danny.kitchensink.sink",
+  "defs": {
+    "main": {
+      "type": "space",
+      "description": "Your dishes, private to you. Each account has one.",
+      "key": "literal:self",
+      "title": "Kitchen Sink",
+      "collections": ["is.danny.kitchensink.dish"]
+    }
+  }
+}

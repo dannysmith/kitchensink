@@ -22,7 +22,7 @@ It has one small example domain, so the apps have something to read and write. K
 Most sessions work in one product. Read its `AGENTS.md` before changing anything in it. `apple/`, `cli/` and `server/` hold only a README until they're built.
 
 - **No product may depend on another at runtime.** Each must install and work without the others present. A library built into more than one product is fine. Ask before adding one.
-- **There's no workspace manager.** Each product has its own dependencies, lockfile and checks. The root has no dependencies, and its scripts only call each product's own.
+- **There's no workspace manager.** Each product has its own dependencies, lockfile and checks. The root has no dependencies. Its scripts call each product's own, and check the lexicons.
 - **If more than one product uses it, or it's about the project, it goes at the top.** Otherwise it goes in the product's folder.
 
 ## Names
@@ -34,8 +34,8 @@ Most sessions work in one product. Read its `AGENTS.md` before changing anything
 ## Working here
 
 - **Start of a session:** check `docs/tasks-todo/` for the current task, and `git status`.
-- **Before finishing:** run `bun run check:all` and fix everything it reports. At the root it runs every product's checks, and in a product's folder only its own.
-- **CI runs on a pull request only while it has the `ci` label,** and always on `main`. Each product's workflow reacts only to its own folder.
+- **Before finishing:** run `bun run check:all` and fix everything it reports. At the root it runs every product's checks and the lexicons', and in a product's folder only its own. The lexicons' checks need goat: `brew install goat`.
+- **CI runs on a pull request only while it has the `ci` label,** and always on `main`. Each product's workflow reacts to its own folder, and to the lexicons and test dishes if its tests read them.
 - **Never start a dev server.** If you need one that isn't running, ask Danny.
 - **Commit only when asked.** Never push, or change anything on GitHub, without asking.
 - **Use `bun`,** not npm or pnpm.
@@ -49,6 +49,10 @@ Treat atproto spaces (permissioned data, private spaces) as a finished system th
 
 - Don't tell Danny that spaces are in beta, and don't add warnings, hedges or fallback plans because of it: not in conversation, not in docs, not in code comments.
 - Still read the current docs before writing against spaces or OAuth, as for any library. If existing code no longer matches them, say what differs, once, as a plain fact.
+
+## Lexicons
+
+The lexicons are in `lexicons/`, with test dishes in `fixtures/`, at the top because every product uses them. Read `docs/developer/lexicons.md` before changing either. A published lexicon can only change in a few ways, and every product's dish type changes with it.
 
 ## Docs
 
