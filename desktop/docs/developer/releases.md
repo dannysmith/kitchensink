@@ -114,6 +114,7 @@ To see whether an installed copy is signed, run `codesign -dvv "/Applications/Ki
 
 - **A tag runs the workflow from its own commit,** so a branch made long ago builds with an old workflow. `release prerelease` checks the commit's workflow can build test builds.
 - **Releases build without CI's Rust cache.** It was built with other settings, and one saved for a tag would never be read again.
+- **When a build fails, rerun only what failed,** with `gh run rerun <run id> --failed` or "Re-run failed jobs" on its page. The draft keeps the other builds' files, and `finish` runs once every build has. GitHub is sometimes short of Macs, and a job that gets none fails after about 15 minutes with "The job was not acquired by Runner".
 - **Windows' installer only takes a version of numbers,** so a test build's is set to `1.2.4.1` there.
 - **Versions are worked out from the tags on GitHub,** not the local ones, which can include tags that were never pushed.
 - **Never commit an installer.** It would stay in the history for good. `.gitignore` leaves them all out.
