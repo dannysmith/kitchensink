@@ -27,7 +27,7 @@ before(async () => {
     dataDir: await mkdtemp(path.join(tmpdir(), 'local-pds-')),
     plcPort: await freePort(),
     pdsPort: await freePort(),
-    signInPort: await freePort(),
+    helperPort: await freePort(),
   }
   pds = await startLocalPds(options)
 })
@@ -111,7 +111,7 @@ test('the helper signs a dev build in', async () => {
     client_id: clientId,
     request_uri,
   })}`
-  const helped = await fetch(pds.signInUrl, {
+  const helped = await fetch(`${pds.helperUrl}/sign-in`, {
     method: 'POST',
     body: JSON.stringify({ url, handle: DEV_ACCOUNT }),
   })
@@ -122,6 +122,38 @@ test('the helper signs a dev build in', async () => {
   assert.equal(redirect.get('state'), state)
   assert.equal(redirect.get('iss'), server.issuer)
   assert.ok(redirect.get('code'))
+})
+
+test('the helper suggests accounts as Bluesky does', async () => {
+  const suggest = async (q: string) => {
+    const response = await fetch(
+      `${pds.helperUrl}/xrpc/app.bsky.actor.searchActorsTypeahead?q=${q}`
+    )
+    assert.equal(response.status, 200)
+    return ((await response.json()) as { actors: Record<string, string>[] })
+      .actors
+  }
+
+  const [alice, ...others] = await suggest('Ali')
+  assert.deepEqual(others, [])
+  assert.equal(alice?.did, (await identityFor(DEV_ACCOUNT)).did)
+  assert.equal(alice?.handle, DEV_ACCOUNT)
+  assert.equal(alice?.displayName, 'Alice')
+  assert.match(alice?.avatar ?? '', /^data:image\/png;base64,/)
+
+  // By name too, and an account with no profile has neither name nor picture
+  assert.deepEqual(
+    (await suggest('alice')).map(actor => actor.handle),
+    [DEV_ACCOUNT]
+  )
+  assert.deepEqual(await suggest('lex'), [
+    {
+      did: (await identityFor(LEXICON_ACCOUNT)).did,
+      handle: LEXICON_ACCOUNT,
+    },
+  ])
+  assert.deepEqual(await suggest('nobody'), [])
+  assert.deepEqual(await suggest(''), [])
 })
 
 test('a reset puts the sample dishes back', async () => {

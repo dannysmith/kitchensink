@@ -23,6 +23,15 @@ impl Http {
     }
 }
 
+/// The address of an XRPC method on a service, such as a PDS, with its params.
+pub fn xrpc_url(service: &str, method: &str, params: &[(&str, &str)]) -> reqwest::Url {
+    let mut url = reqwest::Url::parse(service)
+        .and_then(|service| service.join(&format!("/xrpc/{method}")))
+        .expect("a service's URL can take a path");
+    url.query_pairs_mut().extend_pairs(params);
+    url
+}
+
 impl HttpClient for Http {
     async fn send_http(
         &self,
@@ -34,5 +43,23 @@ impl HttpClient for Http {
             answer = answer.header(name, value);
         }
         Ok(answer.body(response.bytes().await?.to_vec())?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn asks_a_service_for_a_method_with_its_params() {
+        let url = xrpc_url(
+            "http://localhost:2583",
+            "com.atproto.repo.describeRepo",
+            &[("repo", "did:plc:a b")],
+        );
+        assert_eq!(
+            url.as_str(),
+            "http://localhost:2583/xrpc/com.atproto.repo.describeRepo?repo=did%3Aplc%3Aa+b"
+        );
     }
 }

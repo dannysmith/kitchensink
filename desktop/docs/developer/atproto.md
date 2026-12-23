@@ -4,7 +4,7 @@ How the desktop app signs in with an atproto account, and keeps the session. The
 
 ## The shape
 
-The app is a public OAuth client: there's no server of its own, so it can't keep a secret. Rust does all of it, in `src-tauri/src/atproto/`. The page only asks who's signed in, and asks to sign in or out.
+The app is a public OAuth client: there's no server of its own, so it can't keep a secret. Rust does all of it, in `src-tauri/src/atproto/`. The page only asks who's signed in, which accounts to suggest as a handle is typed, and to sign in or out.
 
 - **Why Rust:** a refresh token works once, and using it twice ends the session. Rust is one process, so one client owns the session and refreshes it, however many windows there are. The session goes in the keychain without ever reaching the page.
 - **The library is atrium,** `atrium-oauth` and `atrium-api`. Its own HTTP client is off, because it's another reqwest on the system's TLS. It uses the app's reqwest on rustls instead (`http.rs`).
@@ -16,11 +16,12 @@ The app is a public OAuth client: there's no server of its own, so it can't keep
 | `loopback.rs` | Where the browser comes back to |
 | `store.rs` | Where the session is kept |
 | `profile.rs` | The account's name and picture |
-| `http.rs` | The HTTP client atrium uses |
+| `suggestions.rs` | Accounts to suggest as a handle is typed |
+| `http.rs` | The HTTP client atrium uses, and XRPC addresses |
 
 ## Signing in
 
-1. The user types their handle in Settings → Account. The Sign In… command opens it.
+1. The user types their handle in Settings → Account, or chooses their account from those suggested as they type. The Sign In… command opens it.
 2. Rust listens on a free port on 127.0.0.1, and makes a client whose redirect has that port.
 3. atrium finds the account's PDS and the server it signs in through, and sends the request.
 4. The app opens the sign-in page in the user's browser. They sign in there and approve.
@@ -53,6 +54,16 @@ A sign-in gives up after ten minutes. The pane's Cancel stops it, and so does st
 ## The account
 
 Its handle, name and picture are public, so they're read from its PDS as anyone could read them: `describeRepo`, and the `app.bsky.actor.profile` record. The picture reaches the page as a data URL, so the page fetches nothing. Offline, there's only the account's DID until they can be read.
+
+## Suggestions
+
+As a handle is typed, the sign-in form suggests accounts with their picture, name and handle, as most atproto apps do. A PDS only knows its own accounts, so they come from Bluesky's AppView: `app.bsky.actor.searchActorsTypeahead` on `https://public.api.bsky.app`, which needs no sign-in and knows every account with a Bluesky profile.
+
+- **What's typed goes to Bluesky** each time typing pauses, before anyone has signed in. Nothing else the app does goes there.
+- **Choosing one only fills it in.** Enter or Sign In then signs in with it, as with a typed handle.
+- **They're only a help.** If Bluesky can't be reached there are none, and the log says why. Signing in doesn't need them.
+- **Their pictures are links to Bluesky's servers,** `cdn.bsky.app`, which the content security policy allows.
+- **A dev build asks the local PDS's helper,** which answers the same request with the local accounts. So what's typed into a dev build never leaves the Mac.
 
 ## What to know about atrium
 

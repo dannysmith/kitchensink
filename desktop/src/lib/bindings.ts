@@ -10,6 +10,11 @@ export const commands = {
 	/** Who's signed in, if anyone. */
 	getAccount: (options?: InvokeOptions) => __TAURI_INVOKE<Account | null>("get_account", undefined, options),
 	/**
+	 * Accounts to sign in as, whose handle or name starts with what's been typed. A
+	 * release build asks Bluesky.
+	 */
+	suggestAccounts: (typed: string, options?: InvokeOptions) => __TAURI_INVOKE<Suggestion[]>("suggest_accounts", { typed }, options),
+	/**
 	 * Signs in through the browser. It finishes when the browser comes back, or when
 	 * `stop_signing_in` stops it.
 	 */
@@ -235,6 +240,15 @@ export type ShowToast = {
 	description?: string | null,
 };
 
+export type Suggestion = {
+	did: string,
+	handle: string,
+	/**  The name on its profile, if it has one */
+	displayName?: string | null,
+	/**  A link to its picture, on Bluesky's servers */
+	avatar?: string | null,
+};
+
 export type Theme = "system" | "light" | "dark";
 
 export type ToastKind = "info" | "success" | "warning" | "error";
@@ -272,6 +286,7 @@ function makeEvent<TListen, TEmit = TListen>(name: string, serialize?: (payload:
 /** A handler for each generated command, keyed by its `commands` accessor. */
 export type MockCommandHandlers = {
     getAccount: () => Account | null | Promise<Account | null>,
+    suggestAccounts: (args: { typed: string }) => Suggestion[] | Promise<Suggestion[]>,
     signIn: (args: { handle: string }) => null | Promise<null>,
     stopSigningIn: () => null | Promise<null>,
     signOut: () => null | Promise<null>,
@@ -381,6 +396,7 @@ export function mockCommands(handlers: Partial<MockCommandHandlers> = {}): MockC
     __TAURI_MOCK_IPC((cmd, args) => {
         switch (cmd) {
             case "get_account": calls.push({ command: "getAccount", args }); return mockCommandHandler(mockHandlers.getAccount, "get_account", args);
+            case "suggest_accounts": calls.push({ command: "suggestAccounts", args }); return mockCommandHandler(mockHandlers.suggestAccounts, "suggest_accounts", args);
             case "sign_in": calls.push({ command: "signIn", args }); return mockCommandHandler(mockHandlers.signIn, "sign_in", args);
             case "stop_signing_in": calls.push({ command: "stopSigningIn", args }); return mockCommandHandler(mockHandlers.stopSigningIn, "stop_signing_in", args);
             case "sign_out": calls.push({ command: "signOut", args }); return mockCommandHandler(mockHandlers.signOut, "sign_out", args);

@@ -5,7 +5,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::http::{BoxError, Http};
+use super::http::{BoxError, Http, xrpc_url};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -77,14 +77,6 @@ async fn get<T: for<'de> Deserialize<'de>>(
         return Ok(None);
     }
     Ok(Some(response.error_for_status()?.json().await?))
-}
-
-fn xrpc_url(pds: &str, method: &str, params: &[(&str, &str)]) -> reqwest::Url {
-    let mut url = reqwest::Url::parse(pds)
-        .and_then(|pds| pds.join(&format!("/xrpc/{method}")))
-        .expect("a PDS's URL can take a path");
-    url.query_pairs_mut().extend_pairs(params);
-    url
 }
 
 fn data_url(mime_type: &str, bytes: &[u8]) -> String {
@@ -162,18 +154,5 @@ mod tests {
     #[test]
     fn hands_a_picture_to_the_page_as_a_data_url() {
         assert_eq!(data_url("image/png", b"png"), "data:image/png;base64,cG5n");
-    }
-
-    #[test]
-    fn asks_the_pds_for_a_method_with_its_params() {
-        let url = xrpc_url(
-            "http://localhost:2583",
-            "com.atproto.repo.describeRepo",
-            &[("repo", "did:plc:a b")],
-        );
-        assert_eq!(
-            url.as_str(),
-            "http://localhost:2583/xrpc/com.atproto.repo.describeRepo?repo=did%3Aplc%3Aa+b"
-        );
     }
 }

@@ -17,13 +17,13 @@ import {
 import { loadSampleDishes } from './dishes.ts'
 import { loadLexicons } from './lexicons.ts'
 import { setProfile } from './profile.ts'
-import { startSignInHelper } from './sign-in.ts'
+import { startHelper } from './helper.ts'
 
 export interface Options {
   dataDir: string
   plcPort: number
   pdsPort: number
-  signInPort: number
+  helperPort: number
 }
 
 /** Where it is when `bun run local-pds` starts it. Every product's dev build looks here. */
@@ -31,14 +31,14 @@ export const DEFAULTS: Options = {
   dataDir: path.join(import.meta.dirname, '.data'),
   plcPort: 2582,
   pdsPort: 2583,
-  signInPort: 2584,
+  helperPort: 2584,
 }
 
 export type LocalPds = Awaited<ReturnType<typeof startLocalPds>>
 
 /** Starts the network, and makes whatever accounts and data it doesn't have yet. */
 export async function startLocalPds(options: Options) {
-  const { dataDir, plcPort, pdsPort, signInPort } = options
+  const { dataDir, plcPort, pdsPort, helperPort } = options
   await mkdir(path.join(dataDir, 'pds', 'blobs'), { recursive: true })
   const plcUrl = `http://localhost:${plcPort}`
   const pdsUrl = `http://localhost:${pdsPort}`
@@ -74,12 +74,12 @@ export async function startLocalPds(options: Options) {
   const dev = await signIn(pdsUrl, DEV_ACCOUNT)
   if (madeDevAccount) await loadSampleDishes(pdsUrl, dev)
   await setProfile(pdsUrl, dev, 'Alice', [222, 120, 76])
-  const helper = await startSignInHelper(signInPort, pdsUrl)
+  const helper = await startHelper(helperPort, pdsUrl)
 
   return {
     pdsUrl,
     plcUrl,
-    signInUrl: `http://localhost:${signInPort}/sign-in`,
+    helperUrl: `http://localhost:${helperPort}`,
     lexicons,
     async close() {
       await new Promise(resolve => helper.close(resolve))

@@ -8,6 +8,7 @@ mod loopback;
 mod network;
 mod profile;
 mod store;
+mod suggestions;
 
 use std::{fmt::Display, future::Future, sync::Arc, time::Duration};
 
@@ -29,6 +30,7 @@ use crate::{
     events::AccountChanged,
 };
 pub use profile::Account;
+pub use suggestions::Suggestion;
 
 /// How long the browser has to come back before a sign-in gives up
 const SIGN_IN_TIME: Duration = Duration::from_secs(10 * 60);
@@ -97,6 +99,17 @@ impl Atproto {
                 })
             }
         }
+    }
+
+    /// Accounts to suggest as a handle is typed. They're only a help, so when none can
+    /// be found, as when the machine's offline, there are none.
+    pub async fn suggest(&self, typed: &str) -> Vec<Suggestion> {
+        suggestions::suggest(&self.http, typed)
+            .await
+            .unwrap_or_else(|error| {
+                log::warn!("No accounts could be suggested: {error}");
+                Vec::new()
+            })
     }
 
     /// Signs in as the account with this handle. It finishes when the browser comes
@@ -238,7 +251,7 @@ async fn spawned<T: Send + 'static>(
 async fn ask_helper(http: &Http, page: &str, handle: &str) -> Result<(), AppError> {
     let asked = http
         .0
-        .post(network::local::SIGN_IN_HELPER)
+        .post(format!("{}/sign-in", network::local::HELPER))
         .body(serde_json::json!({ "url": page, "handle": handle }).to_string())
         .send()
         .await;
@@ -249,7 +262,7 @@ async fn ask_helper(http: &Http, page: &str, handle: &str) -> Result<(), AppErro
             answer.text().await.unwrap_or_default()
         ))),
         Err(error) => Err(network_error(format!(
-            "The local PDS's sign-in helper didn't answer: {error}"
+            "The local PDS's helper didn't answer: {error}"
         ))),
     }
 }

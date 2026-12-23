@@ -17,6 +17,7 @@ pub fn builder() -> Builder<tauri::Wry> {
         .typ::<AppError>()
         .commands(collect_commands![
             commands::account::get_account,
+            commands::account::suggest_accounts,
             commands::account::sign_in,
             commands::account::stop_signing_in,
             commands::account::sign_out,

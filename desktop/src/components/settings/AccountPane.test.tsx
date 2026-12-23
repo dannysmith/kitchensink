@@ -54,12 +54,13 @@ it('signs out', async () => {
 it('signs in with the handle typed, and stops if asked', async () => {
   const rust = mockCommands({
     getAccount: () => null,
+    suggestAccounts: () => [],
     // Under way until the browser comes back, which it doesn't here
     signIn: () => new Promise(() => {}),
     stopSigningIn: () => null,
   })
   openPane()
-  const handle = await screen.findByRole('textbox', { name: 'Handle' })
+  const handle = await screen.findByRole('combobox', { name: 'Handle' })
   expect(screen.getByRole('button', { name: 'Sign In' })).toBeDisabled()
 
   await userEvent.type(handle, 'alice.test{Enter}')
@@ -72,4 +73,36 @@ it('signs in with the handle typed, and stops if asked', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(rust.calls).toContainEqual({ command: 'stopSigningIn', args: {} })
+})
+
+it('suggests accounts as a handle is typed, and only fills one in', async () => {
+  const rust = mockCommands({
+    getAccount: () => null,
+    suggestAccounts: ({ typed }) =>
+      'alice.test'.startsWith(typed)
+        ? [{ ...ALICE, handle: 'alice.test' }]
+        : [],
+    signIn: () => new Promise(() => {}),
+  })
+  openPane()
+  const handle = await screen.findByRole('combobox', { name: 'Handle' })
+
+  await userEvent.type(handle, 'al')
+  expect(
+    await screen.findByRole('option', { name: 'Alice @alice.test' })
+  ).toBeVisible()
+  expect(rust.calls).toContainEqual({
+    command: 'suggestAccounts',
+    args: { typed: 'al' },
+  })
+
+  // Choosing it fills it in, and Enter then signs in
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  expect(handle).toHaveValue('alice.test')
+  expect(rust.calls.map(call => call.command)).not.toContain('signIn')
+  await userEvent.keyboard('{Enter}')
+  expect(rust.calls).toContainEqual({
+    command: 'signIn',
+    args: { handle: 'alice.test' },
+  })
 })

@@ -4,7 +4,7 @@
 use tauri::{AppHandle, State};
 
 use crate::{
-    atproto::{Account, Atproto, Via},
+    atproto::{Account, Atproto, Suggestion, Via},
     error::AppError,
 };
 
@@ -12,6 +12,16 @@ use crate::{
 #[tauri::command]
 pub async fn get_account(atproto: State<'_, Atproto>) -> Result<Option<Account>, AppError> {
     Ok(atproto.account().await)
+}
+
+/// Accounts to sign in as, whose handle or name starts with what's been typed. A
+/// release build asks Bluesky.
+#[tauri::command]
+pub async fn suggest_accounts(
+    atproto: State<'_, Atproto>,
+    typed: String,
+) -> Result<Vec<Suggestion>, AppError> {
+    Ok(atproto.suggest(&typed).await)
 }
 
 /// Signs in through the browser. It finishes when the browser comes back, or when

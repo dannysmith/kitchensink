@@ -17,7 +17,7 @@ console.log(`The local PDS is running.
 
   PDS        ${pds.pdsUrl}
   PLC        ${pds.plcUrl}
-  Sign-in    ${pds.signInUrl}
+  Helper     ${pds.helperUrl}, which signs dev builds in and suggests accounts
   Accounts   ${DEV_ACCOUNT} (${dev.did}) and ${LEXICON_ACCOUNT}, password ${PASSWORD}
   Lexicons   ${pds.lexicons.join(', ')}
   Data       ${path.relative(path.join(import.meta.dirname, '..'), DEFAULTS.dataDir)}

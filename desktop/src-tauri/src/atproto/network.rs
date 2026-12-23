@@ -34,14 +34,29 @@ pub const CLIENT_ID: &str = "https://kitchensink.danny.is/oauth/desktop.json";
 /// Where the browser comes back to. It has no port, so the server accepts any
 pub const REDIRECT_URI: &str = "http://127.0.0.1/oauth/callback";
 
+/// Bluesky's AppView, which suggests accounts as a handle is typed. A PDS only knows its
+/// own accounts, and this knows every one with a Bluesky profile
+pub const ACCOUNT_SEARCH: &str = "https://public.api.bsky.app";
+
 /// The local PDS, which a dev build signs in to. See `docs/developer/local-pds.md`
 pub mod local {
     pub const PDS: &str = "http://localhost:2583";
     pub const PLC: &str = "http://localhost:2582";
-    /// Does the browser's part of a sign-in, for a dev build that signs itself in
-    pub const SIGN_IN_HELPER: &str = "http://localhost:2584/sign-in";
+    /// Does the browser's part of a sign-in, for a dev build that signs itself in, and
+    /// stands in for Bluesky's AppView by suggesting the local accounts
+    pub const HELPER: &str = "http://localhost:2584";
     /// The throwaway account a dev build signs in to
     pub const ACCOUNT: &str = "alice.test";
+}
+
+/// Where accounts are suggested from. A dev build asks the local PDS's helper, so what's
+/// typed into it never leaves the machine.
+pub fn account_search() -> &'static str {
+    if cfg!(debug_assertions) {
+        local::HELPER
+    } else {
+        ACCOUNT_SEARCH
+    }
 }
 
 /// What the app asks to be allowed to do: the user's own space of dishes

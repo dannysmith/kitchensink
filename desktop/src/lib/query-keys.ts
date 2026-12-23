@@ -4,6 +4,8 @@
  */
 export const queryKeys = {
   account: ['account'],
+  /** Followed by what was typed */
+  accountSuggestions: ['account-suggestions'],
   appVersion: ['app-version'],
   dishes: ['dishes'],
   defaultQuickPaneShortcut: ['default-quick-pane-shortcut'],

@@ -1,5 +1,5 @@
-// Signs a dev build in without a browser. A dev build sends here the page it would open
-// in the browser, and this does what a person would there: signs in as the account,
+// Signs a dev build in without a browser. A dev build sends the helper the page it would
+// open in the browser, and this does what a person would there: signs in as the account,
 // approves, and follows the redirect back to the app. The app's own OAuth code does all
 // the rest, as it does in a release build.
 //
@@ -18,39 +18,8 @@ interface Reply {
   body: string
 }
 
-/**
- * Starts the helper. A dev build POSTs `{ url, handle }` to `/sign-in`, where `url` is the
- * authorisation page it would open. The answer comes once the app has had its redirect.
- */
-export async function startSignInHelper(port: number, pdsUrl: string) {
-  const server = http.createServer(async (request, response) => {
-    const answer = (status: number, body: object) =>
-      response
-        .writeHead(status, { 'content-type': 'application/json' })
-        .end(JSON.stringify(body))
-    if (request.method !== 'POST' || request.url !== '/sign-in') {
-      return answer(404, { error: 'POST /sign-in with { url, handle }' })
-    }
-    try {
-      const { url, handle } = JSON.parse(await readAll(request)) as {
-        url?: string
-        handle?: string
-      }
-      if (!url || !handle)
-        return answer(400, { error: 'It needs url and handle' })
-      await signIn(pdsUrl, new URL(url), handle)
-      answer(200, {})
-    } catch (error) {
-      answer(502, {
-        error: error instanceof Error ? error.message : String(error),
-      })
-    }
-  })
-  await new Promise<void>(resolve => server.listen(port, 'localhost', resolve))
-  return server
-}
-
-async function signIn(pdsUrl: string, page: URL, handle: string) {
+/** Signs in as `handle` on the authorisation page, approves, and sends the app its redirect. */
+export async function signInOnPage(pdsUrl: string, page: URL, handle: string) {
   const issuer = new URL(pdsUrl).origin
   if (page.origin !== issuer || page.pathname !== '/oauth/authorize') {
     throw new Error(`${page.href} isn't this PDS's authorisation page`)
@@ -169,10 +138,4 @@ function request(
     sent.on('error', reject)
     sent.end(body === undefined ? undefined : JSON.stringify(body))
   })
-}
-
-async function readAll(stream: http.IncomingMessage) {
-  let text = ''
-  for await (const chunk of stream) text += chunk
-  return text
 }
