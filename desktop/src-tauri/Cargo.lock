@@ -2719,7 +2719,7 @@ dependencies = [
  "atrium-identity",
  "atrium-oauth",
  "atrium-xrpc",
- "base64 0.22.1",
+ "base64 0.23.1",
  "block2",
  "chrono",
  "dispatch2",

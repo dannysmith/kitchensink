@@ -73,7 +73,7 @@ tokio = { version = "1", features = [
 # Where a sign-in is kept between launches: the system's keychain
 keyring = "4.2"
 # The account's picture reaches the page as a data URL
-base64 = "0.22"
+base64 = "0.23"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-nspanel = "2.1"
